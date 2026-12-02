@@ -1,0 +1,60 @@
+@model CEntidades.CEApuesta
+@{
+    ViewData["Title"] = "Apuestas";
+}
+
+<h2 class="mb-3">Gestión de Apuestas</h2>
+
+<form method="post" class="card p-4 shadow-sm" style="max-width: 600px;">
+    <div class="mb-3">
+        <label class="form-label">Código de apuesta</label>
+        <input asp-for="Cod_apuesta" class="form-control" />
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Fecha</label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Hora</label>
+            <input asp-for="Hora" type="time" class="form-control" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">ID Jugador</label>
+        <input asp-for="Id_jugador" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">ID Juego</label>
+        <input asp-for="Id_juego" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Monto apostado</label>
+        <input asp-for="Monto_apostado" type="number" step="0.01" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Resultado</label>
+        <select asp-for="Resultado" class="form-select">
+            <option value="Pendiente">Pendiente</option>
+            <option value="Ganada">Ganada</option>
+            <option value="Perdida">Perdida</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Premio</label>
+        <input asp-for="Premio" type="number" step="0.01" class="form-control" />
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" asp-action="Guardar" class="btn btn-success">Guardar</button>
+        <button type="submit" asp-action="Consultar" class="btn btn-primary">Consultar</button>
+        <button type="submit" asp-action="Anular" class="btn btn-danger">Anular</button>
+    </div>
+</form>
+
+@if (ViewBag.Mensaje != null)
+{
+    <div class="alert alert-info mt-3" style="max-width: 600px;">
+        <strong>@ViewBag.Mensaje</strong>
+    </div>
+}
