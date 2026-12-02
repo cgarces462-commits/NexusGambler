@@ -1,0 +1,50 @@
+@model CEntidades.CEJugador
+@{
+    ViewData["Title"] = "Jugadores";
+}
+
+<h2 class="mb-3">Gestión de Jugadores</h2>
+
+<form method="post" class="card p-4 shadow-sm" style="max-width: 600px;">
+    <div class="mb-3">
+        <label class="form-label">ID Jugador</label>
+        <input asp-for="Id_jugador" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Tipo de documento</label>
+        <select asp-for="Tip_doc" class="form-select">
+            <option value="CC">Cédula de Ciudadanía</option>
+            <option value="CE">Cédula de Extranjería</option>
+            <option value="PA">Pasaporte</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Nombre completo</label>
+        <input asp-for="Nom_jugador" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Correo</label>
+        <input asp-for="Correo" type="email" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Teléfono</label>
+        <input asp-for="Telefono" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Saldo</label>
+        <input asp-for="Saldo" type="number" step="0.01" class="form-control" />
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" asp-action="Guardar" class="btn btn-success">Guardar</button>
+        <button type="submit" asp-action="Consultar" class="btn btn-primary">Consultar</button>
+        <button type="submit" asp-action="Anular" class="btn btn-danger">Desactivar</button>
+    </div>
+</form>
+
+@if (ViewBag.Mensaje != null)
+{
+    <div class="alert alert-info mt-3" style="max-width: 600px;">
+        <strong>@ViewBag.Mensaje</strong>
+    </div>
+}
