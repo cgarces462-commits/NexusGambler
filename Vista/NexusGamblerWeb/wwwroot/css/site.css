@@ -1,0 +1,1126 @@
+/* === NEXUSGAMBLER RETRO NEON SYNTHWAVE THEME === */
+:root {
+  --bg-void: #070510;
+  --bg-deep: #0f0822;
+  --bg-card: rgba(18, 11, 38, 0.88);
+  --neon-cyan: #00f3ff;
+  --neon-pink: #ff007f;
+  --neon-purple: #b026ff;
+  --neon-gold: #ffd700;
+  --neon-green: #00ff9d;
+  --text-main: #f4f2ff;
+  --text-muted: #a69cc8;
+}
+
+html {
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-void);
+  color: var(--text-main);
+  font-family: 'Rajdhani', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  position: relative;
+}
+
+.main-container {
+  flex: 1 0 auto;
+}
+
+/* Fondo animado tipo grilla Synthwave */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  background-image:
+    linear-gradient(rgba(176, 38, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.14) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(500px) rotateX(48deg);
+  transform-origin: center top;
+  animation: gridScroll 16s linear infinite;
+  pointer-events: none;
+  z-index: -2;
+}
+
+/* Halo radial neón + scanlines CRT sutiles */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 0, 127, 0.16), transparent 42%),
+    radial-gradient(circle at 82% 20%, rgba(0, 243, 255, 0.16), transparent 42%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Tipografía Arcade */
+h1, h2, h3, h4, h5, .navbar-brand, .neon-title {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+/* Navbar Retro Neón */
+.navbar {
+  background: rgba(10, 6, 24, 0.92) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid rgba(0, 243, 255, 0.45) !important;
+  box-shadow: 0 0 24px rgba(0, 243, 255, 0.18), 0 4px 20px rgba(255, 0, 127, 0.12);
+}
+
+.navbar-brand {
+  font-weight: 900;
+  font-size: 1.35rem;
+  color: var(--neon-cyan) !important;
+  text-shadow: 0 0 8px var(--neon-cyan), 0 0 20px rgba(0, 243, 255, 0.7);
+  animation: neonFlicker 5s infinite;
+}
+
+.nav-link {
+  position: relative;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--text-main) !important;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 2px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s ease;
+  box-shadow: 0 0 8px var(--neon-pink);
+}
+
+.nav-link:hover {
+  color: var(--neon-cyan) !important;
+  text-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Títulos principales */
+.display-5 {
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-pink), var(--neon-gold));
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientFlow 6s ease infinite, floatTitle 4s ease-in-out infinite;
+  text-shadow: 0 0 25px rgba(0, 243, 255, 0.25);
+}
+
+.lead, .text-muted {
+  color: var(--text-muted) !important;
+}
+
+/* Tarjetas Neón con borde animado y levitación */
+.card {
+  background: var(--bg-card) !important;
+  color: var(--text-main);
+  border: 1px solid rgba(0, 243, 255, 0.35) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(176, 38, 255, 0.18) !important;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.6s ease both;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.08), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  left: 150%;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  border-color: var(--neon-pink) !important;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 0, 127, 0.35) !important;
+}
+
+.card-title {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+}
+
+.row > div:nth-child(1) .card { animation-delay: 0.05s; }
+.row > div:nth-child(2) .card { animation-delay: 0.15s; }
+.row > div:nth-child(3) .card { animation-delay: 0.25s; }
+
+/* Formularios e Inputs */
+.form-label {
+  color: var(--neon-cyan);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  letter-spacing: 0.07em;
+}
+
+.form-control, .form-select {
+  background-color: rgba(10, 6, 26, 0.9) !important;
+  color: #fff !important;
+  border: 1px solid rgba(176, 38, 255, 0.5) !important;
+  border-radius: 8px !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.form-control::placeholder {
+  color: rgba(166, 156, 200, 0.55);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--neon-cyan) !important;
+  box-shadow: 0 0 0 0.15rem rgba(0, 243, 255, 0.25), 0 0 16px rgba(0, 243, 255, 0.45) !important;
+  transform: translateY(-1px);
+}
+
+/* Botones Neón con barrido láser */
+.btn {
+  font-family: 'Orbitron', 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-neon-cyan, .btn-primary {
+  background: linear-gradient(135deg, #00c6ff, var(--neon-cyan)) !important;
+  color: #05030d !important;
+  border: none !important;
+  box-shadow: 0 0 14px rgba(0, 243, 255, 0.55);
+}
+
+.btn-neon-cyan:hover, .btn-primary:hover {
+  box-shadow: 0 0 24px rgba(0, 243, 255, 0.9), 0 0 40px rgba(0, 243, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-neon-pink, .btn-danger {
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple)) !important;
+  color: #fff !important;
+  border: none !important;
+  box-shadow: 0 0 14px rgba(255, 0, 127, 0.55);
+}
+
+.btn-neon-pink:hover, .btn-danger:hover {
+  box-shadow: 0 0 24px rgba(255, 0, 127, 0.95), 0 0 40px rgba(176, 38, 255, 0.5);
+  transform: translateY(-2px);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #00c878, var(--neon-green)) !important;
+  color: #04120c !important;
+  border: none !important;
+  box-shadow: 0 0 14px rgba(0, 255, 157, 0.5);
+}
+
+.btn-success:hover {
+  box-shadow: 0 0 24px rgba(0, 255, 157, 0.9);
+  transform: translateY(-2px);
+}
+
+.btn-dark {
+  background: linear-gradient(135deg, #1b1038, #2b1659) !important;
+  color: var(--neon-cyan) !important;
+  border: 1px solid var(--neon-cyan) !important;
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+}
+
+.btn-dark:hover {
+  background: var(--neon-cyan) !important;
+  color: #070510 !important;
+  box-shadow: 0 0 22px rgba(0, 243, 255, 0.85);
+  transform: translateY(-2px);
+}
+
+.btn-outline-neon {
+  background: transparent;
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0, 243, 255, 0.6);
+}
+
+.btn-outline-neon:hover {
+  background: rgba(0, 243, 255, 0.14);
+  color: #fff;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 16px rgba(0, 243, 255, 0.5);
+}
+
+/* Auth Card & Badges */
+.auth-wrapper {
+  min-height: calc(100vh - 210px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  animation: fadeInUp 0.55s ease both, borderPulse 4s ease-in-out infinite;
+}
+
+.neon-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 4px 12px;
+  border-radius: 999px;
+  color: var(--neon-gold);
+  border: 1px solid rgba(255, 215, 0, 0.6);
+  background: rgba(255, 215, 0, 0.1);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 243, 255, 0.12);
+  border: 1px solid rgba(0, 243, 255, 0.45);
+  color: var(--neon-cyan);
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green);
+  animation: pulseDot 1.6s ease-in-out infinite;
+}
+
+/* Alertas */
+.alert-info {
+  background: rgba(0, 243, 255, 0.12) !important;
+  color: var(--neon-cyan) !important;
+  border: 1px solid rgba(0, 243, 255, 0.5) !important;
+  box-shadow: 0 0 16px rgba(0, 243, 255, 0.2);
+  animation: fadeInUp 0.35s ease;
+}
+
+.neon-alert-danger {
+  background: rgba(255, 0, 127, 0.14) !important;
+  color: #ff9ec9 !important;
+  border: 1px solid rgba(255, 0, 127, 0.6) !important;
+  box-shadow: 0 0 16px rgba(255, 0, 127, 0.25);
+  animation: shakeError 0.4s ease;
+}
+
+/* Footer */
+.footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 16px 0;
+  background: rgba(7, 5, 16, 0.94);
+  border-top: 1px solid rgba(176, 38, 255, 0.4) !important;
+  color: var(--text-muted) !important;
+}
+
+.footer a {
+  color: var(--neon-pink);
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-shadow: 0 0 8px var(--neon-pink);
+}
+
+/* === ANIMACIONES === */
+@keyframes gridScroll {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 0 46px, 0 46px; }
+}
+
+@keyframes neonFlicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    opacity: 1;
+    text-shadow: 0 0 8px var(--neon-cyan), 0 0 20px rgba(0, 243, 255, 0.75);
+  }
+  20%, 24%, 55% {
+    opacity: 0.72;
+    text-shadow: none;
+  }
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes floatTitle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes borderPulse {
+  0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 243, 255, 0.25); }
+  50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 28px rgba(255, 0, 127, 0.4); }
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.6; }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Ping Pong Space Arena */
+.pong-stage {
+  border: 2px solid rgba(0, 243, 255, 0.55);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 24px rgba(0, 243, 255, 0.2), inset 0 0 24px rgba(176, 38, 255, 0.25);
+  background: #060312;
+}
+
+#pongCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+
+/* =========================================================
+   NEXUSGAMBLER HYPER-GLITCH & ANIMATION ENGINE
+   ========================================================= */
+
+/* Browser surfaces */
+::selection {
+  background: rgba(255, 0, 127, 0.45);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #070510;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-pink));
+  border-radius: 6px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fondo de partículas neón flotantes */
+#nexus-particles-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* =========================================================
+   CARD GLITCH DE TRANSICIÓN ENTRE PÁGINAS (FULLSCREEN SLIDE)
+   ========================================================= */
+#glitch-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+#glitch-transition-overlay.is-entering,
+#glitch-transition-overlay.is-leaving {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.glitch-slide-card {
+  position: absolute;
+  inset: -6%;
+  background:
+    linear-gradient(135deg, rgba(10, 5, 28, 0.98) 0%, rgba(22, 9, 48, 0.98) 50%, rgba(8, 18, 36, 0.98) 100%);
+  border-top: 3px solid var(--neon-cyan);
+  border-bottom: 3px solid var(--neon-pink);
+  box-shadow:
+    0 0 60px rgba(0, 243, 255, 0.55),
+    inset 0 0 80px rgba(255, 0, 127, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-115%) skewX(-8deg);
+  will-change: transform, filter;
+}
+
+#glitch-transition-overlay.is-entering .glitch-slide-card {
+  animation: glitchCardSlideIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#glitch-transition-overlay.is-leaving .glitch-slide-card {
+  animation: glitchCardSlideOut 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.glitch-slide-card::before,
+.glitch-slide-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glitch-slide-card::before {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 243, 255, 0.08) 0px,
+    rgba(0, 243, 255, 0.08) 2px,
+    transparent 2px,
+    transparent 6px
+  );
+  animation: glitchScanShift 0.14s steps(2) infinite;
+}
+
+.glitch-slide-card::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 0, 127, 0.28) 48%, rgba(0, 243, 255, 0.35) 52%, transparent 100%);
+  width: 38%;
+  transform: skewX(-20deg);
+  animation: glitchSweepBeam 0.4s linear infinite;
+}
+
+.glitch-card-core {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 2rem 3rem;
+  border: 1px solid rgba(0, 243, 255, 0.6);
+  background: rgba(7, 5, 16, 0.85);
+  box-shadow: -6px 0 0 rgba(255, 0, 127, 0.7), 6px 0 0 rgba(0, 243, 255, 0.7);
+  animation: glitchJitterBox 0.16s steps(2) infinite;
+}
+
+.glitch-card-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #fff;
+  text-shadow: -3px 0 var(--neon-pink), 3px 0 var(--neon-cyan);
+}
+
+.glitch-card-sub {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  color: var(--neon-cyan);
+  margin-top: 0.5rem;
+}
+
+.glitch-slice-bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 243, 255, 0.4) 0 18%, transparent 18% 100%) 0 18% / 100% 6px no-repeat,
+    linear-gradient(90deg, transparent 0 65%, rgba(255, 0, 127, 0.45) 65% 92%, transparent 92%) 0 42% / 100% 9px no-repeat,
+    linear-gradient(90deg, rgba(176, 38, 255, 0.45) 0 32%, transparent 32% 100%) 0 74% / 100% 5px no-repeat;
+  animation: glitchJitterBox 0.1s steps(3) infinite;
+}
+
+@keyframes glitchCardSlideIn {
+  0%   { transform: translateX(-115%) skewX(-10deg); filter: hue-rotate(40deg) contrast(1.4); }
+  70%  { transform: translateX(3%) skewX(3deg); filter: hue-rotate(-20deg) contrast(1.6); }
+  100% { transform: translateX(0%) skewX(0deg); filter: hue-rotate(0deg) contrast(1.1); }
+}
+
+@keyframes glitchCardSlideOut {
+  0%   { transform: translateX(0%) skewX(0deg); filter: contrast(1.2); }
+  35%  { transform: translateX(-3%) skewX(-4deg); filter: hue-rotate(50deg) contrast(1.5); }
+  100% { transform: translateX(118%) skewX(10deg); filter: hue-rotate(0deg); }
+}
+
+@keyframes glitchScanShift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
+
+@keyframes glitchSweepBeam {
+  0% { left: -40%; }
+  100% { left: 120%; }
+}
+
+@keyframes glitchJitterBox {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-3px, 2px); }
+  50%  { transform: translate(3px, -2px); }
+  75%  { transform: translate(-2px, -1px); }
+  100% { transform: translate(2px, 1px); }
+}
+
+/* =========================================================
+   TEXTO Y TARJETAS GLITCH REUTILIZABLES
+   ========================================================= */
+.glitch-text {
+  position: relative;
+  display: inline-block;
+  color: #fff;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.glitch-text::before {
+  color: var(--neon-cyan);
+  z-index: -1;
+  animation: glitchTextCyan 2.8s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+  color: var(--neon-pink);
+  z-index: -2;
+  animation: glitchTextPink 2.2s infinite linear alternate-reverse;
+}
+
+@keyframes glitchTextCyan {
+  0%, 82%, 100% { transform: translate(0); clip-path: inset(0 0 0 0); }
+  84% { transform: translate(-3px, 1px); clip-path: inset(12% 0 58% 0); }
+  88% { transform: translate(3px, -1px); clip-path: inset(62% 0 14% 0); }
+  92% { transform: translate(-2px, 2px); clip-path: inset(30% 0 40% 0); }
+}
+
+@keyframes glitchTextPink {
+  0%, 78%, 100% { transform: translate(0); clip-path: inset(0 0 0 0); }
+  80% { transform: translate(3px, -2px); clip-path: inset(48% 0 22% 0); }
+  86% { transform: translate(-3px, 1px); clip-path: inset(8% 0 68% 0); }
+  94% { transform: translate(2px, 2px); clip-path: inset(70% 0 5% 0); }
+}
+
+/* Tarjeta Glitch Interactiva */
+.glitch-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(16, 9, 36, 0.94), rgba(10, 6, 22, 0.96)) !important;
+  border: 1.5px solid rgba(0, 243, 255, 0.42) !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.glitch-card::before {
+  content: "";
+  position: absolute;
+  top: -120%;
+  left: -40%;
+  width: 180%;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(0, 243, 255, 0.14), rgba(255, 0, 127, 0.12), transparent);
+  transform: rotate(-12deg);
+  transition: top 0.55s ease;
+  pointer-events: none;
+}
+
+.glitch-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: var(--neon-pink) !important;
+  box-shadow:
+    -4px 0 18px rgba(0, 243, 255, 0.35),
+    4px 0 18px rgba(255, 0, 127, 0.38),
+    0 14px 32px rgba(0, 0, 0, 0.7) !important;
+}
+
+.glitch-card:hover::before {
+  top: 130%;
+}
+
+.glitch-card:hover .glitch-card-art {
+  animation: glitchCardArtPulse 0.35s steps(2) 2;
+}
+
+@keyframes glitchCardArtPulse {
+  0%   { filter: drop-shadow(-3px 0 #00f3ff) drop-shadow(3px 0 #ff007f); transform: translateX(0); }
+  50%  { filter: drop-shadow(4px 0 #00f3ff) drop-shadow(-4px 0 #ff007f) hue-rotate(25deg); transform: translateX(-2px); }
+  100% { filter: drop-shadow(0 0 10px rgba(0,243,255,0.5)); transform: translateX(0); }
+}
+
+.glitch-card-art {
+  height: 120px;
+  border-radius: 10px;
+  background: radial-gradient(circle at center, rgba(176, 38, 255, 0.22), rgba(6, 3, 16, 0.92));
+  border: 1px solid rgba(0, 243, 255, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+/* Badges de estado BD vs Muestra */
+.badge-db {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(0, 255, 157, 0.14);
+  color: var(--neon-green);
+  border: 1px solid rgba(0, 255, 157, 0.5);
+}
+
+.badge-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 215, 0, 0.16);
+  color: var(--neon-gold);
+  border: 1px solid rgba(255, 215, 0, 0.6);
+  animation: neonFlicker 3.5s infinite;
+}
+
+/* Efecto de sacudida + aberración cromática al ganar o perder */
+body.screen-glitch-burst {
+  animation: screenGlitchShake 0.34s steps(2) 1;
+}
+
+@keyframes screenGlitchShake {
+  0%   { transform: translate(0, 0); filter: none; }
+  20%  { transform: translate(-5px, 3px); filter: hue-rotate(35deg) saturate(1.8); }
+  40%  { transform: translate(5px, -3px); filter: hue-rotate(-35deg) contrast(1.4); }
+  60%  { transform: translate(-3px, -2px); filter: saturate(1.5); }
+  80%  { transform: translate(3px, 2px); filter: hue-rotate(15deg); }
+  100% { transform: translate(0, 0); filter: none; }
+}
+
+/* =========================================================
+   ESTILOS DE ESCENARIOS ARCADE (LOS 7 JUEGOS)
+   ========================================================= */
+.arcade-stage {
+  position: relative;
+  border: 2px solid rgba(0, 243, 255, 0.55);
+  border-radius: 16px;
+  background: radial-gradient(circle at top, rgba(28, 14, 62, 0.92), rgba(6, 3, 16, 0.98));
+  box-shadow:
+    0 0 32px rgba(0, 243, 255, 0.2),
+    inset 0 0 40px rgba(176, 38, 255, 0.22);
+  overflow: hidden;
+  padding: 1.25rem;
+}
+
+.arcade-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: #05020e;
+  border: 1px solid rgba(255, 0, 127, 0.35);
+}
+
+.arcade-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 7, 28, 0.9);
+  border: 1px solid rgba(0, 243, 255, 0.45);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-neon-cyan {
+  background: linear-gradient(90deg, #00c8ff, #00f3ff);
+  color: #070510 !important;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 800;
+  border: none;
+  box-shadow: 0 0 18px rgba(0, 243, 255, 0.55);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-neon-cyan:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(0, 243, 255, 0.85);
+}
+
+.btn-neon-pink {
+  background: linear-gradient(90deg, #ff007f, #b026ff);
+  color: #fff !important;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 0 18px rgba(255, 0, 127, 0.5);
+}
+
+.btn-neon-pink:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 28px rgba(255, 0, 127, 0.85);
+}
+
+.btn-outline-neon {
+  border: 1px solid rgba(0, 243, 255, 0.6) !important;
+  color: var(--neon-cyan) !important;
+  background: rgba(0, 243, 255, 0.06);
+  font-weight: 700;
+}
+
+.btn-outline-neon:hover {
+  background: rgba(0, 243, 255, 0.2);
+  color: #fff !important;
+  box-shadow: 0 0 16px rgba(0, 243, 255, 0.4);
+}
+
+.user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 243, 255, 0.1);
+  border: 1px solid rgba(0, 243, 255, 0.45);
+  color: var(--neon-cyan);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green);
+  animation: pulseDot 1.5s infinite;
+}
+
+.neon-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 0, 127, 0.2);
+  border: 1px solid rgba(255, 0, 127, 0.6);
+  color: #ff85c2;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+
+/* =========================================================
+   CARRUSEL 3D EN FORMA DE TUBO GIRATORIO (HOME PANEL)
+   ========================================================= */
+.carousel-3d-section {
+  position: relative;
+  padding: 2.5rem 0 2.5rem;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.carousel-3d-viewport {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  perspective: 1450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.carousel-3d-cylinder {
+  position: relative;
+  width: 260px;
+  height: 350px;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-3d-cylinder.is-dragging {
+  transition: none;
+}
+
+.carousel-3d-item {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(16, 9, 38, 0.96), rgba(7, 4, 18, 0.98));
+  border: 1.5px solid rgba(0, 243, 255, 0.45);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 18px rgba(0, 243, 255, 0.2);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease, opacity 0.3s ease;
+  cursor: pointer;
+}
+
+.carousel-3d-item:not(.is-active) {
+  filter: brightness(0.72) saturate(0.85);
+}
+
+.carousel-3d-item.is-active {
+  border-color: var(--neon-pink);
+  box-shadow:
+    -4px 0 22px rgba(0, 243, 255, 0.48),
+    4px 0 22px rgba(255, 0, 127, 0.52),
+    0 18px 42px rgba(0, 0, 0, 0.85);
+}
+
+.carousel-3d-item.is-active .game-cover-art {
+  animation: glitchCardArtPulse 0.4s steps(2) 1;
+}
+
+.game-cover-art {
+  position: relative;
+  height: 155px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 243, 255, 0.35);
+  background: #060312;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.game-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.game-cover-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  pointer-events: none;
+}
+
+.game-cover-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  background: rgba(7, 5, 16, 0.86);
+  border: 1px solid rgba(255, 215, 0, 0.65);
+  color: var(--neon-gold);
+  z-index: 2;
+}
+
+.carousel-3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.carousel-3d-dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.carousel-3d-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--neon-cyan);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.carousel-3d-dot.is-active {
+  background: var(--neon-pink);
+  border-color: var(--neon-pink);
+  transform: scale(1.35);
+  box-shadow: 0 0 10px var(--neon-pink);
+}
+
+@media (max-width: 576px) {
+  .carousel-3d-viewport {
+    height: 420px;
+    perspective: 1050px;
+  }
+  .carousel-3d-cylinder {
+    width: 225px;
+    height: 325px;
+  }
+}
+
+/* =========================================================
+   ANIMACIÓN DE SALIDA (CERRAR SESIÓN - MEME DIAMANTES)
+   ========================================================= */
+#logout-meme-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: radial-gradient(circle, rgba(22, 6, 40, 0.94), rgba(5, 2, 12, 0.98));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+#logout-meme-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.logout-meme-card {
+  max-width: 520px;
+  width: 100%;
+  border-radius: 18px;
+  padding: 1.25rem;
+  background: linear-gradient(145deg, #160934, #070412);
+  border: 2px solid var(--neon-gold);
+  box-shadow:
+    0 0 40px rgba(255, 215, 0, 0.45),
+    -6px 0 24px rgba(0, 243, 255, 0.5),
+    6px 0 24px rgba(255, 0, 127, 0.5);
+  text-align: center;
+  transform: scale(0.45) rotate(-6deg);
+}
+
+#logout-meme-overlay.is-active .logout-meme-card {
+  animation: logoutMemeSlam 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards, glitchJitterBox 0.18s steps(2) 3 0.55s;
+}
+
+#logout-meme-overlay.is-exiting .logout-meme-card {
+  animation: logoutMemeVanish 0.45s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+}
+
+.logout-meme-img {
+  width: 100%;
+  max-height: 310px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid var(--neon-cyan);
+  margin-bottom: 1rem;
+}
+
+@keyframes logoutMemeSlam {
+  0%   { transform: scale(0.4) rotate(-8deg); filter: hue-rotate(60deg) contrast(1.6); }
+  70%  { transform: scale(1.05) rotate(2deg); filter: hue-rotate(-20deg) contrast(1.3); }
+  100% { transform: scale(1) rotate(0deg); filter: none; }
+}
+
+@keyframes logoutMemeVanish {
+  0%   { transform: scale(1) translateY(0); opacity: 1; }
+  100% { transform: scale(1.25) translateY(-40px) skewX(10deg); opacity: 0; filter: blur(6px) hue-rotate(90deg); }
+}

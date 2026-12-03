@@ -1,6 +1,6 @@
 <Solution>
-  <Project Path="CDatos/CDatos.csproj" />
-  <Project Path="CEntidades/CEntidades.csproj" />
-  <Project Path="CReglas/CReglas.csproj" />
-  <Project Path="NexusGamblerWeb/NexusGamblerWeb.csproj" />
+  <Project Path="Datos/CDatos/CDatos.csproj" />
+  <Project Path="Entidades/CEntidades/CEntidades.csproj" />
+  <Project Path="Negocio/CReglas/CReglas.csproj" />
+  <Project Path="Vista/NexusGamblerWeb/NexusGamblerWeb.csproj" />
 </Solution>

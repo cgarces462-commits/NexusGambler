@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo Entidad-Relación — NexusGambler</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --card: #18213a;
+      --card-header: #1f2b4d;
+      --border: #2c3b66;
+      --text: #e6ecf8;
+      --muted: #93a3c7;
+      --accent: #38bdf8;
+      --pk: #fbbf24;
+      --fk: #34d399;
+      --line: #60a5fa;
+      --line-active: #f472b6;
+      --badge-bg: rgba(56, 189, 248, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #16213e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-group h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 span.tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .title-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot.pk { background: var(--pk); }
+    .dot.fk { background: var(--fk); }
+    .dot.rel { background: var(--line); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+
+    @media (max-width: 1050px) {
+      main { grid-template-columns: 1fr; }
+      aside { border-left: none !important; border-top: 1px solid var(--border); }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      overflow: auto;
+      padding: 24px;
+      background-image:
+        linear-gradient(rgba(44, 59, 102, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(44, 59, 102, 0.16) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .diagram {
+      position: relative;
+      width: 980px;
+      height: 620px;
+      margin: 0 auto;
+    }
+
+    svg#connectors {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .entity {
+      position: absolute;
+      width: 310px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      z-index: 2;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .entity:active { cursor: grabbing; }
+    .entity.active, .entity:hover {
+      border-color: var(--accent);
+      box-shadow: 0 16px 38px rgba(56, 189, 248, 0.18);
+    }
+
+    .entity-header {
+      background: var(--card-header);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .entity-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #fff;
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+    }
+
+    .entity-class {
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+    }
+
+    .entity-body {
+      padding: 6px 0;
+    }
+
+    .col {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-bottom: 1px solid rgba(44, 59, 102, 0.35);
+    }
+
+    .col:last-child { border-bottom: none; }
+
+    .col-key {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .col-key.pk {
+      color: #111827;
+      background: var(--pk);
+    }
+
+    .col-key.fk {
+      color: #052e16;
+      background: var(--fk);
+    }
+
+    .col-key.empty {
+      color: var(--muted);
+      opacity: 0.4;
+    }
+
+    .col-name {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      color: var(--text);
+    }
+
+    .col-type {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .info-box ul {
+      margin-top: 8px;
+      padding-left: 16px;
+      color: var(--muted);
+    }
+
+    .info-box li { margin-bottom: 4px; }
+
+    code {
+      font-family: ui-monospace, 'Cascadia Code', monospace;
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
+
+    .arch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .layer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.79rem;
+    }
+
+    .layer strong { display: block; color: #fff; margin-bottom: 2px; }
+    .layer span { color: var(--muted); font-size: 0.75rem; }
+
+    .rel-label {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      fill: #cbd5e1;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>Modelo Entidad-Relación <span class="tag">SQL Server · NexusGambler</span></h1>
+      <p>Base de datos <code>NexusGambler</code> (<code>casino.sql</code>) y su mapeo a <code>CEntidades</code></p>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot pk"></span> PK (Primary Key)</div>
+      <div class="legend-item"><span class="dot fk"></span> FK (Foreign Key)</div>
+      <div class="legend-item"><span class="dot rel"></span> Cardinalidad 1 : N (Pata de gallo)</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="canvas-wrap">
+      <div class="diagram" id="diagram">
+        <svg id="connectors"></svg>
+
+        <!-- ENTIDAD: JUGADOR -->
+        <section class="entity" id="ent-jugador" style="left: 30px; top: 40px;" data-entity="jugador">
+          <div class="entity-header">
+            <span class="entity-name">dbo.jugador</span>
+            <span class="entity-class">CEJugador</span>
+          </div>
+          <div class="entity-body">
+            <div class="col"><span class="col-key pk">PK</span><span class="col-name">id_jugador</span><span class="col-type">nvarchar(10) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">tip_doc</span><span class="col-type">nvarchar(20) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">nom_jugador</span><span class="col-type">nvarchar(50) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">correo</span><span class="col-type">nvarchar(80) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">telefono</span><span class="col-type">nvarchar(15) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">saldo</span><span class="col-type">decimal(12,2) DEF 0</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">activo</span><span class="col-type">bit DEF 1</span></div>
+          </div>
+        </section>
+
+        <!-- ENTIDAD: JUEGO -->
+        <section class="entity" id="ent-juego" style="left: 30px; top: 345px;" data-entity="juego">
+          <div class="entity-header">
+            <span class="entity-name">dbo.juego</span>
+            <span class="entity-class">CEJuego</span>
+          </div>
+          <div class="entity-body">
+            <div class="col"><span class="col-key pk">PK</span><span class="col-name">id_juego</span><span class="col-type">nvarchar(10) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">nom_juego</span><span class="col-type">nvarchar(50) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">categoria</span><span class="col-type">nvarchar(30) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">apuesta_min</span><span class="col-type">decimal(10,2) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">apuesta_max</span><span class="col-type">decimal(10,2) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">activo</span><span class="col-type">bit DEF 1</span></div>
+          </div>
+        </section>
+
+        <!-- ENTIDAD: APUESTA -->
+        <section class="entity" id="ent-apuesta" style="left: 560px; top: 155px;" data-entity="apuesta">
+          <div class="entity-header">
+            <span class="entity-name">dbo.apuesta</span>
+            <span class="entity-class">CEApuesta</span>
+          </div>
+          <div class="entity-body">
+            <div class="col"><span class="col-key pk">PK</span><span class="col-name">cod_apuesta</span><span class="col-type">nvarchar(10) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">fecha</span><span class="col-type">date NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">hora</span><span class="col-type">time(7) NN</span></div>
+            <div class="col"><span class="col-key fk">FK</span><span class="col-name">id_jugador</span><span class="col-type">nvarchar(10) NN</span></div>
+            <div class="col"><span class="col-key fk">FK</span><span class="col-name">id_juego</span><span class="col-type">nvarchar(10) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">monto_apostado</span><span class="col-type">decimal(10,2) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">resultado</span><span class="col-type">nvarchar(20) NN</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">premio</span><span class="col-type">decimal(10,2) DEF 0</span></div>
+            <div class="col"><span class="col-key empty">•</span><span class="col-name">activo</span><span class="col-type">bit DEF 1</span></div>
+          </div>
+        </section>
+      </div>
+      <p class="hint">Puedes arrastrar las tablas para reorganizar el diagrama y hacer clic en cualquier tabla para ver sus procedimientos y reglas.</p>
+    </div>
+
+    <aside>
+      <div class="panel-section">
+        <h2>Detalle de Entidad</h2>
+        <div class="info-box" id="entity-details">
+          <strong>Selecciona una tabla</strong> para ver sus procedimientos almacenados, claves y validaciones de negocio.
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2>Relaciones (FK)</h2>
+        <div class="info-box">
+          <div><code>FK_apuesta_jugador</code></div>
+          <p style="color: var(--muted); margin-top: 4px;">
+            Un <strong>jugador</strong> (1) puede realizar muchas <strong>apuestas</strong> (N).<br />
+            <code>apuesta.id_jugador → jugador.id_jugador</code>
+          </p>
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 10px 0;" />
+          <div><code>FK_apuesta_juego</code></div>
+          <p style="color: var(--muted); margin-top: 4px;">
+            Un <strong>juego</strong> (1) puede participar en muchas <strong>apuestas</strong> (N).<br />
+            <code>apuesta.id_juego → juego.id_juego</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h2>Arquitectura N-Capas</h2>
+        <div class="arch-stack">
+          <div class="layer">
+            <strong>1. NexusGamblerWeb (ASP.NET Core MVC)</strong>
+            <span>Controladores, Vistas Razor y DI en <code>Program.cs</code></span>
+          </div>
+          <div class="layer">
+            <strong>2. CReglas (Lógica de Negocio)</strong>
+            <span>Validaciones antes de persistir (<code>CRegJugador</code>, <code>CRegJuego</code>, <code>CRegApuesta</code>)</span>
+          </div>
+          <div class="layer">
+            <strong>3. CDatos (Acceso a Datos ADO.NET)</strong>
+            <span><code>Cconexion</code> + <code>SqlCommand</code> hacia Stored Procedures</span>
+          </div>
+          <div class="layer">
+            <strong>4. CEntidades (Modelo de Dominio)</strong>
+            <span>POCOs compartidos entre todas las capas</span>
+          </div>
+          <div class="layer">
+            <strong>5. SQL Server (NexusGambler)</strong>
+            <span>Tablas, FKs y borrado lógico (<code>activo = 0</code>)</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const detailsData = {
+      jugador: {
+        title: 'dbo.jugador → CEJugador',
+        desc: 'Almacena los datos del jugador y su saldo disponible.',
+        sps: [
+          'Actualizar_jugador (INSERT / UPDATE)',
+          'anula_jugador (borrado lógico: activo = 0)',
+          'consultar_jugador (por id_jugador)',
+          'listar_jugadores (WHERE activo = 1)'
+        ],
+        rules: [
+          'Id_jugador y Nom_jugador obligatorios',
+          'Saldo >= 0'
+        ]
+      },
+      juego: {
+        title: 'dbo.juego → CEJuego',
+        desc: 'Catálogo de juegos del casino con límites de apuesta.',
+        sps: [
+          'Actualizar_juego (INSERT / UPDATE)',
+          'anula_juego (borrado lógico: activo = 0)',
+          'consultar_juego (por id_juego)',
+          'listar_juegos (WHERE activo = 1)'
+        ],
+        rules: [
+          'Id_juego y Nom_juego obligatorios',
+          'Apuesta_min > 0',
+          'Apuesta_max >= Apuesta_min'
+        ]
+      },
+      apuesta: {
+        title: 'dbo.apuesta → CEApuesta',
+        desc: 'Entidad transaccional/asociativa (resuelve la relación N:M entre jugador y juego).',
+        sps: [
+          'Actualizar_apuesta (INSERT / UPDATE)',
+          'anula_apuesta (borrado lógico: activo = 0)',
+          'consultar_apuesta (por cod_apuesta)',
+          'consultar_apuestas_jugador (JOIN con jugador y juego)'
+        ],
+        rules: [
+          'Cod_apuesta, Id_jugador e Id_juego obligatorios',
+          'Monto_apostado > 0',
+          'Premio >= 0'
+        ]
+      }
+    };
+
+    const diagram = document.getElementById('diagram');
+    const svg = document.getElementById('connectors');
+    const detailsBox = document.getElementById('entity-details');
+    const entities = Array.from(document.querySelectorAll('.entity'));
+
+    function getAnchorPoints(sourceEl, targetEl) {
+      const s = {
+        x: sourceEl.offsetLeft,
+        y: sourceEl.offsetTop,
+        w: sourceEl.offsetWidth,
+        h: sourceEl.offsetHeight
+      };
+      const t = {
+        x: targetEl.offsetLeft,
+        y: targetEl.offsetTop,
+        w: targetEl.offsetWidth,
+        h: targetEl.offsetHeight
+      };
+
+      const sRight = s.x + s.w;
+      const tLeft = t.x;
+      if (sRight <= tLeft + 20) {
+        return {
+          x1: sRight,
+          y1: s.y + s.h * 0.45,
+          x2: tLeft,
+          y2: t.y + (sourceEl.id === 'ent-jugador' ? t.h * 0.40 : t.h * 0.56),
+          dir: 1
+        };
+      }
+      return {
+        x1: s.x,
+        y1: s.y + s.h * 0.45,
+        x2: t.x + t.w,
+        y2: t.y + t.h * 0.5,
+        dir: -1
+      };
+    }
+
+    function drawConnectors() {
+      const jugador = document.getElementById('ent-jugador');
+      const juego = document.getElementById('ent-juego');
+      const apuesta = document.getElementById('ent-apuesta');
+
+      const links = [
+        { from: jugador, to: apuesta, label: '1 : N (id_jugador)' },
+        { from: juego, to: apuesta, label: '1 : N (id_juego)' }
+      ];
+
+      svg.innerHTML = '';
+
+      links.forEach(link => {
+        const p = getAnchorPoints(link.from, link.to);
+        const midX = (p.x1 + p.x2) / 2;
+
+        // Orthogonal elbow path
+        const d = `M ${p.x1} ${p.y1} L ${midX} ${p.y1} L ${midX} ${p.y2} L ${p.x2} ${p.y2}`;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#60a5fa');
+        path.setAttribute('stroke-width', '2.2');
+        svg.appendChild(path);
+
+        // "1" tick on source side
+        const tickX = p.x1 + 12 * p.dir;
+        const tick = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        tick.setAttribute('x1', tickX);
+        tick.setAttribute('y1', p.y1 - 8);
+        tick.setAttribute('x2', tickX);
+        tick.setAttribute('y2', p.y1 + 8);
+        tick.setAttribute('stroke', '#fbbf24');
+        tick.setAttribute('stroke-width', '2.2');
+        svg.appendChild(tick);
+
+        // Crow's foot on target side (N)
+        const cfX = p.x2 - 14 * p.dir;
+        const cfOffsets = [-9, 0, 9];
+        cfOffsets.forEach(off => {
+          const cf = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          cf.setAttribute('x1', cfX);
+          cf.setAttribute('y1', p.y2);
+          cf.setAttribute('x2', p.x2);
+          cf.setAttribute('y2', p.y2 + off);
+          cf.setAttribute('stroke', '#34d399');
+          cf.setAttribute('stroke-width', '2.2');
+          svg.appendChild(cf);
+        });
+
+        // Label
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', midX + 8);
+        text.setAttribute('y', (p.y1 + p.y2) / 2 - 6);
+        text.setAttribute('class', 'rel-label');
+        text.textContent = link.label;
+        svg.appendChild(text);
+      });
+    }
+
+    function showDetails(key) {
+      const item = detailsData[key];
+      if (!item) return;
+      entities.forEach(e => e.classList.toggle('active', e.dataset.entity === key));
+      detailsBox.innerHTML = `
+        <strong>${item.title}</strong>
+        <p style="color: var(--muted); margin-top: 4px;">${item.desc}</p>
+        <div style="margin-top: 10px; font-weight: 600;">Stored Procedures:</div>
+        <ul>${item.sps.map(s => `<li><code>${s}</code></li>`).join('')}</ul>
+        <div style="margin-top: 10px; font-weight: 600;">Reglas en CReglas:</div>
+        <ul>${item.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+      `;
+    }
+
+    // Drag & Drop
+    entities.forEach(el => {
+      el.addEventListener('click', () => showDetails(el.dataset.entity));
+
+      let isDragging = false;
+      let startX, startY, origX, origY;
+
+      el.addEventListener('mousedown', e => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = el.offsetLeft;
+        origY = el.offsetTop;
+        showDetails(el.dataset.entity);
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        el.style.left = Math.max(0, origX + dx) + 'px';
+        el.style.top = Math.max(0, origY + dy) + 'px';
+        drawConnectors();
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+    });
+
+    drawConnectors();
+    showDetails('apuesta');
+  </script>
+</body>
+</html>

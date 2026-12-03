@@ -1,0 +1,194 @@
+@{
+    ViewData["Title"] = "Plinko Matrix";
+    decimal min = ViewBag.ApuestaMin ?? 5m;
+    decimal max = ViewBag.ApuestaMax ?? 2500m;
+}
+
+<partial name="_ArcadeHeader" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="arcade-stage text-center">
+            <canvas id="plinkoCanvas" width="540" height="420" class="arcade-canvas mx-auto"></canvas>
+            <div id="plinkoBanner" class="mt-3 fs-5 fw-bold text-info">Suelta la esfera de energía por la matriz</div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card glitch-card p-4 h-100">
+            <h5 class="text-info mb-3">Control Plinko</h5>
+            <div class="mb-3">
+                <label class="form-label">Monto de la esfera ($)</label>
+                <input id="betAmount" type="number" class="form-control tabular-nums" value="@min" min="@min" max="@max" step="5" />
+            </div>
+            <p class="small text-muted mb-4">
+                Multiplicadores inferiores: <strong class="text-warning">x5 · x2 · x1.2 · x0.5 · x1.2 · x2 · x5</strong>.
+                Cada rebote en los pines emite sonido y destello neón.
+            </p>
+            <button id="dropBtn" type="button" class="btn btn-neon-cyan btn-lg w-100">SOLTAR ESFERA</button>
+        </div>
+    </div>
+</div>
+
+<partial name="_ArcadeHistorial" />
+
+@section Scripts {
+<script>
+(() => {
+    const canvas = document.getElementById('plinkoCanvas');
+    const ctx = canvas.getContext('2d');
+    const banner = document.getElementById('plinkoBanner');
+    const dropBtn = document.getElementById('dropBtn');
+
+    const rows = 7;
+    const pegs = [];
+    const mults = [5, 2, 1.2, 0.5, 1.2, 2, 5];
+    const startY = 70;
+    const rowGap = 44;
+    const colGap = 54;
+
+    for (let r = 0; r < rows; r++) {
+        const count = r + 3;
+        const rowW = (count - 1) * colGap;
+        const sx = (canvas.width - rowW) / 2;
+        for (let c = 0; c < count; c++) {
+            pegs.push({ x: sx + c * colGap, y: startY + r * rowGap, flash: 0 });
+        }
+    }
+
+    let ball = null;
+    let dropping = false;
+
+    function drawBoard() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Pines
+        for (const p of pegs) {
+            if (p.flash > 0) p.flash -= 0.08;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.flash > 0 ? 7 : 5, 0, Math.PI * 2);
+            ctx.fillStyle = p.flash > 0 ? '#ff007f' : '#00f3ff';
+            ctx.shadowColor = p.flash > 0 ? '#ff007f' : '#00f3ff';
+            ctx.shadowBlur = p.flash > 0 ? 16 : 6;
+            ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        // Cajas multiplicadoras
+        const bw = canvas.width / mults.length;
+        mults.forEach((m, i) => {
+            const x = i * bw + 4;
+            const y = canvas.height - 46;
+            ctx.fillStyle = m >= 2 ? 'rgba(255, 0, 127, 0.25)' : 'rgba(0, 243, 255, 0.16)';
+            ctx.strokeStyle = m >= 2 ? '#ff007f' : '#00f3ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, bw - 8, 36, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = m >= 5 ? '#ffd700' : '#ffffff';
+            ctx.font = 'bold 14px Orbitron, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`x${m}`, x + (bw - 8) / 2, y + 23);
+        });
+
+        // Esfera
+        if (ball) {
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffd700';
+            ctx.shadowColor = '#ffd700';
+            ctx.shadowBlur = 18;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    drawBoard();
+
+    dropBtn.addEventListener('click', () => {
+        if (dropping) return;
+        const monto = parseFloat(document.getElementById('betAmount').value);
+        if (isNaN(monto) || monto <= 0) {
+            banner.textContent = 'Ingresa un monto válido.';
+            return;
+        }
+
+        dropping = true;
+        dropBtn.disabled = true;
+        banner.textContent = 'ESFERA EN CAÍDA LIBRE...';
+        ball = {
+            x: canvas.width / 2 + (Math.random() - 0.5) * 18,
+            y: 22,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: 0
+        };
+
+        function step() {
+            ball.vy += 0.28;
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            if (ball.x < 16 || ball.x > canvas.width - 16) {
+                ball.vx *= -0.7;
+                ball.x = Math.max(16, Math.min(canvas.width - 16, ball.x));
+            }
+
+            for (const p of pegs) {
+                const dx = ball.x - p.x;
+                const dy = ball.y - p.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 15) {
+                    const nx = dx / (dist || 1);
+                    const ny = dy / (dist || 1);
+                    ball.x = p.x + nx * 15.5;
+                    ball.y = p.y + ny * 15.5;
+                    ball.vx = nx * 2.4 + (Math.random() - 0.5) * 1.3;
+                    ball.vy = Math.abs(ball.vy) * -0.45 + 0.5;
+                    p.flash = 1;
+                    window.nexusAudio?.playPin(700 + Math.random() * 450);
+                }
+            }
+
+            drawBoard();
+
+            if (ball.y < canvas.height - 54) {
+                requestAnimationFrame(step);
+            } else {
+                const idx = Math.min(mults.length - 1, Math.max(0, Math.floor((ball.x / canvas.width) * mults.length)));
+                resolver(mults[idx], monto);
+            }
+        }
+        requestAnimationFrame(step);
+    });
+
+    async function resolver(mult, monto) {
+        const premio = +(monto * mult).toFixed(2);
+        const resultado = `Bucket x${mult}`;
+        try {
+            await window.nexusArcade.registrarJugada({
+                juegoId: 'PLINKO',
+                montoApostado: monto,
+                premio,
+                resultado
+            });
+            if (mult >= 1) {
+                banner.innerHTML = `<span class="text-success">¡Cayó en x${mult}! Premio: $${premio.toFixed(2)}</span>`;
+                window.nexusAudio?.playWin();
+                window.nexusGlitch?.triggerBurst();
+                window.nexusGlitch?.spawnBurst();
+            } else {
+                banner.innerHTML = `<span class="text-warning">Cayó en x${mult}. Retorno: $${premio.toFixed(2)}</span>`;
+                window.nexusAudio?.playLose();
+            }
+        } catch (err) {
+            banner.innerHTML = `<span class="text-warning">${err.message}</span>`;
+        } finally {
+            dropping = false;
+            dropBtn.disabled = false;
+        }
+    }
+})();
+</script>
+}

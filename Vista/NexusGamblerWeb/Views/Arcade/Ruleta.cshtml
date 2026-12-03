@@ -1,0 +1,241 @@
+@{
+    ViewData["Title"] = "Ruleta Cyber Neon";
+    decimal min = ViewBag.ApuestaMin ?? 10m;
+    decimal max = ViewBag.ApuestaMax ?? 5000m;
+}
+
+<partial name="_ArcadeHeader" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="arcade-stage text-center">
+            <canvas id="ruletaCanvas" width="460" height="460" class="arcade-canvas mx-auto" style="max-width:460px;"></canvas>
+            <div id="ruletaBanner" class="mt-3 fs-5 fw-bold text-info">Elige tu color o número y gira la ruleta</div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card glitch-card p-4 h-100">
+            <h5 class="text-info mb-3">Panel de Apuesta</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Monto a apostar ($)</label>
+                <input id="betAmount" type="number" class="form-control tabular-nums" value="@min" min="@min" max="@max" step="5" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Tipo de apuesta</label>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-neon-pink bet-choice active" data-type="ROJO">Rojo (x2)</button>
+                    <button type="button" class="btn btn-outline-neon bet-choice" data-type="NEGRO">Negro (x2)</button>
+                    <button type="button" class="btn btn-outline-neon bet-choice" data-type="VERDE">Verde 0 (x10)</button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">O número exacto (1-12, paga x8)</label>
+                <input id="exactNum" type="number" class="form-control tabular-nums" min="1" max="12" placeholder="Opcional (ej. 7)" />
+            </div>
+
+            <button id="spinBtn" type="button" class="btn btn-neon-cyan btn-lg w-100">GIRAR RULETA</button>
+        </div>
+    </div>
+</div>
+
+<partial name="_ArcadeHistorial" />
+
+@section Scripts {
+<script>
+(() => {
+    const canvas = document.getElementById('ruletaCanvas');
+    const ctx = canvas.getContext('2d');
+    const banner = document.getElementById('ruletaBanner');
+    const spinBtn = document.getElementById('spinBtn');
+    const exactInput = document.getElementById('exactNum');
+    let selectedType = 'ROJO';
+    let spinning = false;
+    let wheelAngle = 0;
+
+    // 13 casillas: 0 verde, 1..12 alternando rojo/negro
+    const pockets = [
+        { n: 0, color: '#00ff9d', label: 'VERDE' },
+        ...Array.from({ length: 12 }, (_, i) => ({
+            n: i + 1,
+            color: (i + 1) % 2 === 1 ? '#ff007f' : '#1b1038',
+            label: (i + 1) % 2 === 1 ? 'ROJO' : 'NEGRO'
+        }))
+    ];
+    const slice = (Math.PI * 2) / pockets.length;
+
+    document.querySelectorAll('.bet-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.bet-choice').forEach(b => b.classList.remove('active', 'btn-neon-pink'));
+            document.querySelectorAll('.bet-choice').forEach(b => b.classList.add('btn-outline-neon'));
+            btn.classList.remove('btn-outline-neon');
+            btn.classList.add('active', 'btn-neon-pink');
+            selectedType = btn.dataset.type;
+            exactInput.value = '';
+        });
+    });
+
+    function drawWheel(ballAngle = null, ballRadius = 155) {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = 195;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Halo exterior neón
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r + 14, 0, Math.PI * 2);
+        ctx.strokeStyle = '#00f3ff';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#00f3ff';
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.restore();
+
+        pockets.forEach((p, idx) => {
+            const start = wheelAngle + idx * slice;
+            const end = start + slice;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, end);
+            ctx.closePath();
+            ctx.fillStyle = p.color;
+            ctx.fill();
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(start + slice / 2);
+            ctx.fillStyle = p.n === 0 ? '#070510' : '#ffffff';
+            ctx.font = 'bold 16px Orbitron, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(String(p.n), r - 18, 6);
+            ctx.restore();
+        });
+
+        // Centro metálico
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.fillStyle = '#0a0518';
+        ctx.fill();
+        ctx.strokeStyle = '#ff007f';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Puntero superior
+        ctx.beginPath();
+        ctx.moveTo(cx, 12);
+        ctx.lineTo(cx - 12, 34);
+        ctx.lineTo(cx + 12, 34);
+        ctx.closePath();
+        ctx.fillStyle = '#ffd700';
+        ctx.fill();
+
+        if (ballAngle !== null) {
+            const bx = cx + Math.cos(ballAngle) * ballRadius;
+            const by = cy + Math.sin(ballAngle) * ballRadius;
+            ctx.beginPath();
+            ctx.arc(bx, by, 9, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 15;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    drawWheel();
+
+    spinBtn.addEventListener('click', () => {
+        if (spinning) return;
+        const monto = parseFloat(document.getElementById('betAmount').value);
+        if (isNaN(monto) || monto <= 0) {
+            banner.textContent = 'Ingresa un monto válido.';
+            return;
+        }
+
+        const exactNum = exactInput.value ? parseInt(exactInput.value, 10) : null;
+        if (exactNum !== null && (exactNum < 1 || exactNum > 12)) {
+            banner.textContent = 'El número exacto debe estar entre 1 y 12.';
+            return;
+        }
+
+        spinning = true;
+        spinBtn.disabled = true;
+        banner.textContent = 'GIRANDO SECTOR NEÓN...';
+
+        const winIdx = Math.floor(Math.random() * pockets.length);
+        const startWheel = wheelAngle;
+        const targetPocketAngle = -Math.PI / 2 - (winIdx + 0.5) * slice;
+        const extraSpins = Math.PI * 2 * 6;
+        const endWheel = targetPocketAngle - extraSpins + (Math.floor(startWheel / (Math.PI * 2)) * Math.PI * 2);
+
+        const duration = 2900;
+        const t0 = performance.now();
+        let lastTick = 0;
+
+        function animate(now) {
+            const p = Math.min(1, (now - t0) / duration);
+            const ease = 1 - Math.pow(1 - p, 3);
+            wheelAngle = startWheel + (endWheel - startWheel) * ease;
+            const ballAngle = -Math.PI / 2 + (1 - ease) * Math.PI * 10;
+            const ballRadius = 185 - ease * 36;
+
+            if (now - lastTick > 90 + p * 120) {
+                if (window.nexusAudio) window.nexusAudio.playTick();
+                lastTick = now;
+            }
+
+            drawWheel(ballAngle, ballRadius);
+
+            if (p < 1) {
+                requestAnimationFrame(animate);
+            } else {
+                finalizarGiro(pockets[winIdx], monto, exactNum);
+            }
+        }
+        requestAnimationFrame(animate);
+    });
+
+    async function finalizarGiro(pocket, monto, exactNum) {
+        let premio = 0;
+        if (exactNum !== null) {
+            if (pocket.n === exactNum) premio = monto * 8;
+        } else if (pocket.label === selectedType) {
+            premio = selectedType === 'VERDE' ? monto * 10 : monto * 2;
+        }
+
+        const resultado = `${pocket.label} #${pocket.n}`;
+        try {
+            const res = await window.nexusArcade.registrarJugada({
+                juegoId: 'RULETA',
+                montoApostado: monto,
+                premio,
+                resultado
+            });
+            if (premio > 0) {
+                banner.innerHTML = `<span class="text-success">¡GANASTE $${premio.toFixed(2)}! Cayó ${resultado}</span>`;
+                window.nexusAudio?.playWin();
+                window.nexusGlitch?.triggerBurst();
+                window.nexusGlitch?.spawnBurst();
+            } else {
+                banner.innerHTML = `<span class="text-danger">Cayó ${resultado}. Suerte en la próxima.</span>`;
+                window.nexusAudio?.playLose();
+            }
+        } catch (err) {
+            banner.innerHTML = `<span class="text-warning">${err.message}</span>`;
+            window.nexusGlitch?.triggerBurst();
+        } finally {
+            spinning = false;
+            spinBtn.disabled = false;
+        }
+    }
+})();
+</script>
+}

@@ -1,0 +1,208 @@
+@{
+    ViewData["Title"] = "El Cruce de la Gallina (Muestra)";
+}
+
+<partial name="_ArcadeHeader" />
+
+<div class="alert alert-warning mb-3">
+    <strong>MODO MUESTRA (SIN CONEXIÓN A BD):</strong> Este juego es el más complejo en tiempo real (física de tráfico multi-carril y colisiones) y funciona como demostración interactiva sin modificar tu saldo en SQL Server.
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="arcade-stage text-center">
+            <canvas id="gallinaCanvas" width="640" height="360" class="arcade-canvas mx-auto"></canvas>
+            <div id="gallinaBanner" class="mt-3 fs-5 fw-bold text-warning">
+                Usa Flechas / WASD o los botones para cruzar la autopista cyber-neón
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card glitch-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h5 class="text-info mb-3">Estado Demo</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Carril actual:</span>
+                    <strong id="laneStat" class="text-info tabular-nums">0 / 5</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Multiplicador virtual:</span>
+                    <strong id="multStat" class="text-warning tabular-nums">x1.0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-4">
+                    <span>Racha de cruces:</span>
+                    <strong id="winsStat" class="text-success tabular-nums">0</strong>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <div class="mb-2">
+                    <button type="button" class="btn btn-neon-cyan px-4" data-dir="up">▲ Avanzar</button>
+                </div>
+                <div class="d-flex justify-content-center gap-2 mb-2">
+                    <button type="button" class="btn btn-outline-neon px-3" data-dir="left">◄</button>
+                    <button type="button" class="btn btn-outline-neon px-3" data-dir="down">▼</button>
+                    <button type="button" class="btn btn-outline-neon px-3" data-dir="right">►</button>
+                </div>
+                <button id="resetChickenBtn" type="button" class="btn btn-neon-pink w-100 mt-3">Reiniciar Cruce</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const canvas = document.getElementById('gallinaCanvas');
+    const ctx = canvas.getContext('2d');
+    const banner = document.getElementById('gallinaBanner');
+    const laneStat = document.getElementById('laneStat');
+    const multStat = document.getElementById('multStat');
+    const winsStat = document.getElementById('winsStat');
+
+    const laneHeight = 52;
+    const startY = canvas.height - 32;
+    const laneMults = [1.0, 1.3, 1.8, 2.5, 3.8, 6.0];
+    let wins = 0;
+    let dead = false;
+
+    const chicken = { x: canvas.width / 2, y: startY, lane: 0 };
+
+    const cars = [
+        { lane: 1, x: 60, w: 72, speed: 2.6, color: '#ff007f' },
+        { lane: 1, x: 340, w: 72, speed: 2.6, color: '#ff007f' },
+        { lane: 2, x: 180, w: 94, speed: -3.4, color: '#00f3ff' },
+        { lane: 2, x: 480, w: 94, speed: -3.4, color: '#00f3ff' },
+        { lane: 3, x: 90, w: 68, speed: 4.1, color: '#b026ff' },
+        { lane: 3, x: 390, w: 68, speed: 4.1, color: '#b026ff' },
+        { lane: 4, x: 120, w: 108, speed: -4.6, color: '#ffd700' },
+        { lane: 5, x: 240, w: 74, speed: 5.2, color: '#00ff9d' },
+        { lane: 5, x: 520, w: 74, speed: 5.2, color: '#00ff9d' }
+    ];
+
+    function laneY(lane) {
+        return startY - lane * laneHeight;
+    }
+
+    function resetChicken() {
+        chicken.x = canvas.width / 2;
+        chicken.lane = 0;
+        chicken.y = laneY(0);
+        dead = false;
+        updateHud();
+        banner.innerHTML = '<span class="text-info">¡Cruza los 5 carriles sin ser atropellado!</span>';
+    }
+
+    function updateHud() {
+        laneStat.textContent = `${chicken.lane} / 5`;
+        multStat.textContent = `x${laneMults[chicken.lane].toFixed(1)}`;
+        winsStat.textContent = String(wins);
+    }
+
+    function move(dir) {
+        if (dead) return;
+        if (dir === 'up' && chicken.lane < 6) chicken.lane++;
+        if (dir === 'down' && chicken.lane > 0) chicken.lane--;
+        if (dir === 'left') chicken.x = Math.max(24, chicken.x - 42);
+        if (dir === 'right') chicken.x = Math.min(canvas.width - 24, chicken.x + 42);
+        chicken.y = laneY(chicken.lane);
+        window.nexusAudio?.playTick();
+        updateHud();
+
+        if (chicken.lane >= 6) {
+            wins++;
+            updateHud();
+            window.nexusAudio?.playWin();
+            window.nexusGlitch?.triggerBurst();
+            window.nexusGlitch?.spawnBurst();
+            banner.innerHTML = '<span class="text-success">¡CRUCE PERFECTO! Multiplicador x6.0 alcanzado (Modo Muestra)</span>';
+            setTimeout(resetChicken, 1100);
+        }
+    }
+
+    document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => move(b.dataset.dir)));
+    document.getElementById('resetChickenBtn').addEventListener('click', resetChicken);
+    window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); move('up'); }
+        if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); move('down'); }
+        if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); move('left'); }
+        if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); move('right'); }
+    });
+
+    function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Zona meta superior
+        ctx.fillStyle = 'rgba(0, 255, 157, 0.14)';
+        ctx.fillRect(0, 0, canvas.width, 36);
+        ctx.fillStyle = '#00ff9d';
+        ctx.font = 'bold 13px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('META SEGURA // x6.0', canvas.width / 2, 23);
+
+        // Líneas de carril
+        for (let l = 1; l <= 5; l++) {
+            const y = laneY(l);
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.2)';
+            ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            ctx.moveTo(0, y + 24);
+            ctx.lineTo(canvas.width, y + 24);
+            ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Mover y dibujar vehículos
+        for (const c of cars) {
+            c.x += c.speed;
+            if (c.speed > 0 && c.x > canvas.width + 20) c.x = -c.w - 20;
+            if (c.speed < 0 && c.x < -c.w - 20) c.x = canvas.width + 20;
+
+            const cy = laneY(c.lane);
+            ctx.fillStyle = c.color;
+            ctx.shadowColor = c.color;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.roundRect(c.x, cy - 14, c.w, 28, 6);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Colisión
+            if (!dead && chicken.lane === c.lane) {
+                if (chicken.x + 12 > c.x && chicken.x - 12 < c.x + c.w) {
+                    dead = true;
+                    window.nexusAudio?.playPum();
+                    window.nexusGlitch?.triggerBurst();
+                    banner.innerHTML = '<span class="text-danger">¡IMPACTO GLITCH! La gallina fue alcanzada. Reinicia para intentar de nuevo.</span>';
+                }
+            }
+        }
+
+        // Dibujar gallina cyber-neón
+        ctx.save();
+        ctx.translate(chicken.x, chicken.y);
+        ctx.fillStyle = dead ? '#ff007f' : '#ffd700';
+        ctx.shadowColor = dead ? '#ff007f' : '#ffd700';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        // Pico
+        ctx.fillStyle = '#ff6a00';
+        ctx.beginPath();
+        ctx.moveTo(12, -3);
+        ctx.lineTo(20, 0);
+        ctx.lineTo(12, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        requestAnimationFrame(loop);
+    }
+
+    resetChicken();
+    requestAnimationFrame(loop);
+})();
+</script>
+}
