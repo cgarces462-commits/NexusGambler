@@ -1,0 +1,197 @@
+@{
+    ViewData["Title"] = "La Maquinita Pin-Pin-Pum";
+    decimal min = ViewBag.ApuestaMin ?? 10m;
+    decimal max = ViewBag.ApuestaMax ?? 3000m;
+}
+
+<partial name="_ArcadeHeader" />
+
+<style>
+    .slot-machine-box {
+        border: 2px solid #ffd700;
+        border-radius: 18px;
+        padding: 1.5rem;
+        background: linear-gradient(180deg, #160934, #070412);
+        box-shadow: 0 0 36px rgba(255, 215, 0, 0.22);
+    }
+    .pin-lights-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 1rem;
+    }
+    .pin-bulb {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(0, 243, 255, 0.4);
+        transition: all 0.08s ease;
+    }
+    .pin-bulb.is-pin {
+        background: #00f3ff;
+        box-shadow: 0 0 18px #00f3ff, 0 0 30px #00f3ff;
+        transform: scale(1.25);
+    }
+    .pin-bulb.is-pum {
+        background: #ff007f;
+        box-shadow: 0 0 24px #ff007f, 0 0 42px #ffd700;
+        transform: scale(1.45);
+    }
+    .reel-window {
+        height: 120px;
+        border-radius: 12px;
+        border: 2px solid rgba(0, 243, 255, 0.55);
+        background: #05020d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2.3rem;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 0 14px #00f3ff;
+    }
+    .reel-window.is-spinning {
+        animation: glitchJitterBox 0.09s steps(2) infinite;
+        color: #ff007f;
+    }
+</style>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="arcade-stage">
+            <div class="slot-machine-box">
+                <div class="pin-lights-row" id="pinLightsRow">
+                    @for (int i = 0; i < 10; i++)
+                    {
+                        <span class="pin-bulb"></span>
+                    }
+                </div>
+
+                <div class="row g-3 my-2">
+                    <div class="col-4"><div id="reel0" class="reel-window">777</div></div>
+                    <div class="col-4"><div id="reel1" class="reel-window">CYB</div></div>
+                    <div class="col-4"><div id="reel2" class="reel-window">PUM</div></div>
+                </div>
+
+                <div id="pinStatusText" class="text-center mt-3 fs-5 fw-bold text-warning">
+                    ¡Listo para el PIN, PIN, PIN, PIN, PUM!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card glitch-card p-4 h-100">
+            <h5 class="text-info mb-3">Palanca Arcade</h5>
+            <div class="mb-3">
+                <label class="form-label">Apuesta ($)</label>
+                <input id="betAmount" type="number" class="form-control tabular-nums" value="@min" min="@min" max="@max" step="5" />
+            </div>
+            <ul class="small text-muted mb-4">
+                <li>3 símbolos <strong>777</strong> = <strong class="text-warning">JACKPOT x10</strong></li>
+                <li>3 iguales = <strong class="text-info">Premio x5</strong></li>
+                <li>2 iguales = <strong class="text-success">Premio x1.5</strong></li>
+            </ul>
+            <button id="pullBtn" type="button" class="btn btn-neon-pink btn-lg w-100">¡TIRAR PALANCA!</button>
+        </div>
+    </div>
+</div>
+
+<partial name="_ArcadeHistorial" />
+
+@section Scripts {
+<script>
+(() => {
+    const bulbs = Array.from(document.querySelectorAll('.pin-bulb'));
+    const reels = [document.getElementById('reel0'), document.getElementById('reel1'), document.getElementById('reel2')];
+    const statusText = document.getElementById('pinStatusText');
+    const pullBtn = document.getElementById('pullBtn');
+    const symbols = ['777', 'CYB', 'NEON', 'PUM', 'GEM'];
+    let running = false;
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    pullBtn.addEventListener('click', async () => {
+        if (running) return;
+        const monto = parseFloat(document.getElementById('betAmount').value);
+        if (isNaN(monto) || monto <= 0) {
+            statusText.textContent = 'Ingresa un monto válido.';
+            return;
+        }
+
+        running = true;
+        pullBtn.disabled = true;
+        reels.forEach(r => r.classList.add('is-spinning'));
+
+        const spinTimer = setInterval(() => {
+            reels.forEach(r => {
+                if (r.classList.contains('is-spinning')) {
+                    r.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                }
+            });
+        }, 70);
+
+        const finals = [
+            symbols[Math.floor(Math.random() * symbols.length)],
+            symbols[Math.floor(Math.random() * symbols.length)],
+            symbols[Math.floor(Math.random() * symbols.length)]
+        ];
+
+        // Secuencia visual y sonora: ¡PIN, PIN, PIN, PIN, PUM!
+        const pitches = [660, 740, 880, 990];
+        for (let step = 0; step < 4; step++) {
+            bulbs.forEach(b => b.classList.remove('is-pin', 'is-pum'));
+            bulbs[step * 2].classList.add('is-pin');
+            bulbs[step * 2 + 1].classList.add('is-pin');
+            statusText.textContent = 'PIN '.repeat(step + 1) + '...';
+            window.nexusAudio?.playPin(pitches[step]);
+            if (step === 1) { reels[0].classList.remove('is-spinning'); reels[0].textContent = finals[0]; }
+            if (step === 3) { reels[1].classList.remove('is-spinning'); reels[1].textContent = finals[1]; }
+            await sleep(340);
+        }
+
+        // ¡PUM!
+        clearInterval(spinTimer);
+        reels[2].classList.remove('is-spinning');
+        reels[2].textContent = finals[2];
+        bulbs.forEach(b => { b.classList.remove('is-pin'); b.classList.add('is-pum'); });
+        window.nexusAudio?.playPum();
+        window.nexusGlitch?.triggerBurst();
+        statusText.innerHTML = '<span class="text-danger fw-bold">¡¡PUM!!</span>';
+
+        await sleep(300);
+
+        let premio = 0;
+        const [a, b, c] = finals;
+        if (a === '777' && b === '777' && c === '777') premio = monto * 10;
+        else if (a === b && b === c) premio = monto * 5;
+        else if (a === b || b === c || a === c) premio = monto * 1.5;
+
+        const resultado = `${a}|${b}|${c}`;
+        try {
+            await window.nexusArcade.registrarJugada({
+                juegoId: 'MAQUINITA',
+                montoApostado: monto,
+                premio,
+                resultado
+            });
+            if (premio > 0) {
+                statusText.innerHTML = `<span class="text-success">¡¡PUM!! ¡GANASTE $${premio.toFixed(2)}! (${resultado})</span>`;
+                window.nexusAudio?.playWin();
+                window.nexusGlitch?.spawnBurst();
+            } else {
+                statusText.innerHTML = `<span class="text-danger">¡¡PUM!! Sin premio (${resultado})</span>`;
+            }
+        } catch (err) {
+            statusText.innerHTML = `<span class="text-warning">${err.message}</span>`;
+        } finally {
+            setTimeout(() => bulbs.forEach(b => b.classList.remove('is-pin', 'is-pum')), 600);
+            running = false;
+            pullBtn.disabled = false;
+        }
+    });
+})();
+</script>
+}

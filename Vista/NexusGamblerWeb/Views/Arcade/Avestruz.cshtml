@@ -1,0 +1,206 @@
+@{
+    ViewData["Title"] = "Carrera de Avestruces";
+    decimal min = ViewBag.ApuestaMin ?? 20m;
+    decimal max = ViewBag.ApuestaMax ?? 5000m;
+}
+
+<partial name="_ArcadeHeader" />
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="arcade-stage text-center">
+            <canvas id="avestruzCanvas" width="660" height="340" class="arcade-canvas mx-auto"></canvas>
+            <div id="avestruzBanner" class="mt-3 fs-5 fw-bold text-info">Elige tu avestruz turbo-neón y lanza la carrera</div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card glitch-card p-4 h-100">
+            <h5 class="text-info mb-3">Boleto de Carrera</h5>
+            <div class="mb-3">
+                <label class="form-label">Monto a apostar ($)</label>
+                <input id="betAmount" type="number" class="form-control tabular-nums" value="@min" min="@min" max="@max" step="10" />
+            </div>
+
+            <label class="form-label">Elige corredora (Paga x3.5)</label>
+            <div class="d-grid gap-2 mb-4">
+                <button type="button" class="btn btn-neon-pink racer-pick active" data-racer="0">1. TURBO-CYAN</button>
+                <button type="button" class="btn btn-outline-neon racer-pick" data-racer="1">2. PINK-FURY</button>
+                <button type="button" class="btn btn-outline-neon racer-pick" data-racer="2">3. GOLD-FLASH</button>
+                <button type="button" class="btn btn-outline-neon racer-pick" data-racer="3">4. VOID-RUNNER</button>
+            </div>
+
+            <button id="raceBtn" type="button" class="btn btn-neon-cyan btn-lg w-100">¡ARRANCAR CARRERA!</button>
+        </div>
+    </div>
+</div>
+
+<partial name="_ArcadeHistorial" />
+
+@section Scripts {
+<script>
+(() => {
+    const canvas = document.getElementById('avestruzCanvas');
+    const ctx = canvas.getContext('2d');
+    const banner = document.getElementById('avestruzBanner');
+    const raceBtn = document.getElementById('raceBtn');
+
+    const racersMeta = [
+        { name: 'TURBO-CYAN', color: '#00f3ff' },
+        { name: 'PINK-FURY', color: '#ff007f' },
+        { name: 'GOLD-FLASH', color: '#ffd700' },
+        { name: 'VOID-RUNNER', color: '#00ff9d' }
+    ];
+
+    let picked = 0;
+    let racing = false;
+    let positions = [45, 45, 45, 45];
+    let stride = 0;
+    const finishX = canvas.width - 55;
+
+    document.querySelectorAll('.racer-pick').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (racing) return;
+            document.querySelectorAll('.racer-pick').forEach(b => b.classList.remove('active', 'btn-neon-pink'));
+            document.querySelectorAll('.racer-pick').forEach(b => b.classList.add('btn-outline-neon'));
+            btn.classList.remove('btn-outline-neon');
+            btn.classList.add('active', 'btn-neon-pink');
+            picked = parseInt(btn.dataset.racer, 10);
+        });
+    });
+
+    function drawTrack() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Línea de meta
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(finishX, 16);
+        ctx.lineTo(finishX, canvas.height - 16);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        racersMeta.forEach((r, i) => {
+            const y = 55 + i * 76;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(20, y + 26);
+            ctx.lineTo(canvas.width - 20, y + 26);
+            ctx.stroke();
+
+            ctx.fillStyle = r.color;
+            ctx.font = 'bold 11px Orbitron, sans-serif';
+            ctx.fillText(r.name, 22, y - 22);
+
+            // Dibujar avestruz estilizada neón
+            const x = positions[i];
+            const legSwing = Math.sin(stride + i * 1.4) * 9;
+            ctx.save();
+            ctx.strokeStyle = r.color;
+            ctx.fillStyle = r.color;
+            ctx.shadowColor = r.color;
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 3;
+
+            // Patas animadas
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y + 6);
+            ctx.lineTo(x - 8 + legSwing, y + 22);
+            ctx.moveTo(x + 4, y + 6);
+            ctx.lineTo(x + 8 - legSwing, y + 22);
+            ctx.stroke();
+
+            // Cuerpo + cuello + cabeza
+            ctx.beginPath();
+            ctx.ellipse(x, y, 16, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x + 12, y - 4);
+            ctx.lineTo(x + 22, y - 20);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(x + 24, y - 22, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+    }
+
+    drawTrack();
+
+    raceBtn.addEventListener('click', () => {
+        if (racing) return;
+        const monto = parseFloat(document.getElementById('betAmount').value);
+        if (isNaN(monto) || monto <= 0) {
+            banner.textContent = 'Ingresa un monto válido.';
+            return;
+        }
+
+        racing = true;
+        raceBtn.disabled = true;
+        positions = [45, 45, 45, 45];
+        banner.textContent = '¡ARRANCARON! TURBO NEÓN ACTIVADO...';
+        let lastSound = 0;
+
+        function step(now) {
+            stride += 0.45;
+            if (now - lastSound > 160) {
+                window.nexusAudio?.playTick();
+                lastSound = now;
+            }
+
+            let winner = -1;
+            for (let i = 0; i < 4; i++) {
+                const boost = Math.random() < 0.08 ? 4.2 : 0;
+                positions[i] += 2.1 + Math.random() * 2.8 + boost;
+                if (positions[i] >= finishX && winner === -1) {
+                    winner = i;
+                }
+            }
+
+            drawTrack();
+
+            if (winner === -1) {
+                requestAnimationFrame(step);
+            } else {
+                finalizarCarrera(winner, monto);
+            }
+        }
+        requestAnimationFrame(step);
+    });
+
+    async function finalizarCarrera(winnerIdx, monto) {
+        const gano = winnerIdx === picked;
+        const premio = gano ? +(monto * 3.5).toFixed(2) : 0;
+        const resultado = `Ganó ${racersMeta[winnerIdx].name}`;
+
+        try {
+            await window.nexusArcade.registrarJugada({
+                juegoId: 'AVESTRUZ',
+                montoApostado: monto,
+                premio,
+                resultado
+            });
+            if (gano) {
+                banner.innerHTML = `<span class="text-success">¡PHOTO-FINISH! Ganó ${racersMeta[winnerIdx].name} (+$${premio.toFixed(2)})</span>`;
+                window.nexusAudio?.playWin();
+                window.nexusGlitch?.triggerBurst();
+                window.nexusGlitch?.spawnBurst();
+            } else {
+                banner.innerHTML = `<span class="text-danger">Ganó ${racersMeta[winnerIdx].name}. Tu avestruz no llegó primera.</span>`;
+                window.nexusAudio?.playLose();
+            }
+        } catch (err) {
+            banner.innerHTML = `<span class="text-warning">${err.message}</span>`;
+        } finally {
+            racing = false;
+            raceBtn.disabled = false;
+        }
+    }
+})();
+</script>
+}

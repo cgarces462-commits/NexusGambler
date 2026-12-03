@@ -1,0 +1,57 @@
+@model CEntidades.CEJugador
+@{
+    ViewData["Title"] = "Registro";
+}
+
+<div class="auth-wrapper">
+    <div class="card glitch-card auth-card p-4" style="max-width: 540px;">
+        <div class="text-center mb-4">
+            <span class="neon-badge mb-2 d-inline-block">NEW PLAYER</span>
+            <h2 class="neon-title glitch-text" data-text="Registro de Jugador">Registro de Jugador</h2>
+            <p class="text-muted small">Crea tu perfil en NexusGambler Casino</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger neon-alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="Registro">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label">ID Jugador</label>
+                    <input asp-for="Id_jugador" class="form-control" placeholder="Ej. JUG01" maxlength="10" required />
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label">Tipo de documento</label>
+                    <select asp-for="Tip_doc" class="form-select">
+                        <option value="CC">Cédula de Ciudadanía</option>
+                        <option value="CE">Cédula de Extranjería</option>
+                        <option value="PA">Pasaporte</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Nombre completo</label>
+                    <input asp-for="Nom_jugador" class="form-control" placeholder="Tu nombre" maxlength="50" required />
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label">Correo</label>
+                    <input asp-for="Correo" type="email" class="form-control" placeholder="correo@ejemplo.com" maxlength="80" required />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label">Teléfono</label>
+                    <input asp-for="Telefono" class="form-control" placeholder="3001234567" maxlength="15" required />
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Saldo inicial</label>
+                    <input asp-for="Saldo" type="number" step="0.01" min="0" class="form-control" />
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-neon-pink">Crear Cuenta</button>
+                <a asp-action="Login" class="btn btn-outline-neon">Ya tengo cuenta — Iniciar Sesión</a>
+            </div>
+        </form>
+    </div>
+</div>

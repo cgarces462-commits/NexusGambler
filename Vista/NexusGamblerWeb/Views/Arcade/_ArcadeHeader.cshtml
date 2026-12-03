@@ -1,0 +1,52 @@
+@{
+    bool esDemo = ViewBag.EsDemo == true;
+    bool estaLogueado = ViewBag.EstaLogueado == true;
+    decimal apuestaMin = ViewBag.ApuestaMin ?? 10m;
+    decimal apuestaMax = ViewBag.ApuestaMax ?? 5000m;
+    decimal saldo = ViewBag.JugadorSaldo ?? 0m;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            @if (esDemo)
+            {
+                <span class="badge-demo">Modo Muestra · Sin BD</span>
+            }
+            else
+            {
+                <span class="badge-db">Conectado a SQL Server</span>
+            }
+            <a asp-controller="Juego" asp-action="Index" class="btn btn-sm btn-outline-neon">Volver a Juegos</a>
+        </div>
+        <h2 class="mb-0 glitch-text" data-text="@ViewData["Title"]">@ViewData["Title"]</h2>
+    </div>
+
+    @if (!esDemo)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <span class="arcade-hud-pill text-info">
+                Límites: $@apuestaMin.ToString("N0") - $@apuestaMax.ToString("N0")
+            </span>
+            @if (estaLogueado)
+            {
+                <span class="arcade-hud-pill text-success">
+                    Saldo: <strong id="hudSaldo">$@saldo.ToString("N2")</strong>
+                </span>
+            }
+            else
+            {
+                <a asp-controller="Cuenta" asp-action="Login" class="btn btn-sm btn-neon-pink">
+                    Iniciar Sesión para Apostar
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@if (!esDemo && !estaLogueado)
+{
+    <div class="alert alert-danger mb-3">
+        Debes <strong>iniciar sesión</strong> para registrar tus apuestas y premios en la base de datos.
+    </div>
+}

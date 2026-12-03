@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Rasca y Gana Glitch";
+    decimal min = ViewBag.ApuestaMin ?? 5m;
+    decimal max = ViewBag.ApuestaMax ?? 2000m;
+}
+
+<partial name="_ArcadeHeader" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="arcade-stage text-center">
+            <div class="position-relative mx-auto" style="width: 100%; max-width: 520px; height: 280px;">
+                <!-- Capa inferior con los 3 símbolos -->
+                <div id="scratchSymbols" class="w-100 h-100 d-flex align-items-center justify-content-around rounded-3"
+                     style="background: radial-gradient(circle, #1c0b3b, #080414); border: 2px solid #ff007f;">
+                    <div class="scratch-slot display-4 fw-bold text-info">?</div>
+                    <div class="scratch-slot display-4 fw-bold text-warning">?</div>
+                    <div class="scratch-slot display-4 fw-bold text-danger">?</div>
+                </div>
+                <!-- Capa superior raspable -->
+                <canvas id="scratchCanvas" width="520" height="280"
+                        class="position-absolute top-0 start-0 w-100 h-100 rounded-3"
+                        style="cursor: crosshair; touch-action: none;"></canvas>
+            </div>
+            <div id="rascaBanner" class="mt-3 fs-5 fw-bold text-info">Compra un ticket y desliza el cursor para raspar</div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card glitch-card p-4 h-100">
+            <h5 class="text-info mb-3">Ticket Holográfico</h5>
+            <div class="mb-3">
+                <label class="form-label">Valor del ticket ($)</label>
+                <input id="betAmount" type="number" class="form-control tabular-nums" value="@min" min="@min" max="@max" step="5" />
+            </div>
+            <ul class="small text-muted mb-4">
+                <li>3 símbolos iguales = <strong class="text-warning">Premio x5</strong></li>
+                <li>2 símbolos iguales = <strong class="text-info">Premio x1.5</strong></li>
+                <li>Raspa al menos el 55% de la lámina para cobrar.</li>
+            </ul>
+            <button id="buyTicketBtn" type="button" class="btn btn-neon-cyan btn-lg w-100 mb-2">COMPRAR Y RASPAR</button>
+            <button id="revealAllBtn" type="button" class="btn btn-outline-neon w-100" disabled>Revelar Todo</button>
+        </div>
+    </div>
+</div>
+
+<partial name="_ArcadeHistorial" />
+
+@section Scripts {
+<script>
+(() => {
+    const canvas = document.getElementById('scratchCanvas');
+    const ctx = canvas.getContext('2d');
+    const slots = document.querySelectorAll('.scratch-slot');
+    const banner = document.getElementById('rascaBanner');
+    const buyBtn = document.getElementById('buyTicketBtn');
+    const revealBtn = document.getElementById('revealAllBtn');
+
+    const pool = ['777', 'DIAM', 'RAYO', 'NEXUS', 'CRUZ'];
+    let activeRound = null;
+    let isDrawing = false;
+    let resolved = false;
+
+    function paintFoil() {
+        ctx.globalCompositeOperation = 'source-over';
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#00f3ff');
+        grad.addColorStop(0.5, '#b026ff');
+        grad.addColorStop(1, '#ff007f');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = 'rgba(7, 5, 16, 0.72)';
+        ctx.fillRect(14, 14, canvas.width - 28, canvas.height - 28);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RASPA AQUÍ // GLITCH', canvas.width / 2, canvas.height / 2 + 8);
+    }
+
+    paintFoil();
+
+    buyBtn.addEventListener('click', () => {
+        const monto = parseFloat(document.getElementById('betAmount').value);
+        if (isNaN(monto) || monto <= 0) {
+            banner.textContent = 'Ingresa un monto válido.';
+            return;
+        }
+        const picks = [
+            pool[Math.floor(Math.random() * pool.length)],
+            pool[Math.floor(Math.random() * pool.length)],
+            pool[Math.floor(Math.random() * pool.length)]
+        ];
+        slots.forEach((el, i) => el.textContent = picks[i]);
+        activeRound = { monto, picks };
+        resolved = false;
+        paintFoil();
+        revealBtn.disabled = false;
+        banner.textContent = '¡Raspa la lámina con el mouse o dedo!';
+        window.nexusAudio?.playGlitch();
+    });
+
+    function scratchAt(clientX, clientY) {
+        if (!activeRound || resolved) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        checkCoverage();
+    }
+
+    function checkCoverage() {
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cleared = 0;
+        const total = img.length / 4;
+        for (let i = 3; i < img.length; i += 16) {
+            if (img[i] < 40) cleared++;
+        }
+        const ratio = (cleared * 4) / total;
+        if (ratio > 0.52) {
+            finalizarTicket();
+        }
+    }
+
+    revealBtn.addEventListener('click', () => {
+        if (!activeRound || resolved) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        finalizarTicket();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => { isDrawing = true; scratchAt(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => { isDrawing = false; });
+    canvas.addEventListener('pointermove', (e) => { if (isDrawing) scratchAt(e.clientX, e.clientY); });
+
+    async function finalizarTicket() {
+        if (resolved || !activeRound) return;
+        resolved = true;
+        revealBtn.disabled = true;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const [a, b, c] = activeRound.picks;
+        let premio = 0;
+        if (a === b && b === c) premio = activeRound.monto * 5;
+        else if (a === b || b === c || a === c) premio = activeRound.monto * 1.5;
+
+        const resultado = `${a}-${b}-${c}`;
+        try {
+            await window.nexusArcade.registrarJugada({
+                juegoId: 'RASCA',
+                montoApostado: activeRound.monto,
+                premio,
+                resultado
+            });
+            if (premio > 0) {
+                banner.innerHTML = `<span class="text-success">¡PREMIO $${premio.toFixed(2)}! (${resultado})</span>`;
+                window.nexusAudio?.playWin();
+                window.nexusGlitch?.triggerBurst();
+                window.nexusGlitch?.spawnBurst();
+            } else {
+                banner.innerHTML = `<span class="text-danger">Sin premio (${resultado})</span>`;
+                window.nexusAudio?.playLose();
+            }
+        } catch (err) {
+            banner.innerHTML = `<span class="text-warning">${err.message}</span>`;
+        }
+    }
+})();
+</script>
+}

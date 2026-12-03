@@ -1,0 +1,481 @@
+@{
+    ViewData["Title"] = "Ping Pong Space";
+    bool estaLogueado = ViewBag.EstaLogueado == true;
+    decimal apuestaMin = ViewBag.ApuestaMin ?? 10m;
+    decimal apuestaMax = ViewBag.ApuestaMax ?? 5000m;
+    decimal saldoActual = ViewBag.JugadorSaldo ?? 0m;
+    var historial = ViewBag.Historial as IEnumerable<dynamic>;
+}
+
+<div class="text-center mb-4">
+    <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+        <span class="badge-db">Conectado a SQL Server</span>
+        <a asp-controller="Juego" asp-action="Index" class="btn btn-sm btn-outline-neon">Volver a Juegos</a>
+    </div>
+    <h1 class="display-5 fw-bold glitch-text" data-text="PING PONG SPACE">PING PONG SPACE</h1>
+    <p class="lead mb-0">Duelo espacial neón al mejor de 5 puntos. ¡Gana y duplica tu apuesta (2x)!</p>
+</div>
+
+@if (!estaLogueado)
+{
+    <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <span>Inicia sesión o regístrate para guardar tus partidas, puntajes y premios reales en la base de datos. (Puedes jugar en modo práctica mientras tanto).</span>
+        <div class="d-flex gap-2">
+            <a asp-controller="Cuenta" asp-action="Login" class="btn btn-sm btn-neon-cyan">Iniciar Sesión</a>
+            <a asp-controller="Cuenta" asp-action="Registro" class="btn btn-sm btn-neon-pink">Registrarse</a>
+        </div>
+    </div>
+}
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3 px-2 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="user-pill">TÚ: <strong id="score-player" class="ms-1 fs-5">0</strong></span>
+                    <span class="text-muted fw-bold">VS</span>
+                    <span class="user-pill" style="border-color: rgba(255,0,127,0.55); color: #ff66b2;">CPU: <strong id="score-cpu" class="ms-1 fs-5">0</strong></span>
+                </div>
+                <div id="match-status" class="small fw-bold text-uppercase" style="color: var(--neon-gold);">
+                    Listo para despegar
+                </div>
+            </div>
+
+            <div class="pong-stage">
+                <canvas id="pongCanvas" width="760" height="440"></canvas>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                <span class="small text-muted">Controles: <strong>W / S</strong>, <strong>↑ / ↓</strong> o <strong>Mouse / Táctil</strong></span>
+                <div class="d-flex gap-2">
+                    <button id="btn-start" type="button" class="btn btn-neon-cyan">Iniciar Partida</button>
+                    <button id="btn-pause" type="button" class="btn btn-outline-neon" disabled>Pausar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Apuesta y Saldo</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Saldo Disponible</label>
+                <div class="fs-4 fw-bold" style="color: var(--neon-green);">
+                    $<span id="saldo-actual">@saldoActual.ToString("N2")</span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Monto a apostar ($@apuestaMin.ToString("N0") - $@apuestaMax.ToString("N0"))</label>
+                <input id="monto-apuesta" type="number" class="form-control" value="50" min="@apuestaMin" max="@apuestaMax" step="10" />
+            </div>
+
+            <div class="small text-muted mb-2">
+                Premio por victoria: <strong style="color: var(--neon-gold);">2x apuesta</strong>
+            </div>
+
+            <div id="result-banner" class="alert alert-info mt-2 d-none mb-0"></div>
+        </div>
+
+        <div class="card p-4">
+            <h5 class="card-title mb-3">Últimas Partidas (BD)</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-dark table-borderless align-middle mb-0" style="background: transparent;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid rgba(0,243,255,0.3); color: var(--neon-cyan);">
+                            <th>Cód.</th>
+                            <th>Resultado</th>
+                            <th class="text-end">Premio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historial-body">
+                        @if (historial != null && historial.Any())
+                        {
+                            foreach (var item in historial)
+                            {
+                                <tr>
+                                    <td><code>@item.codigo</code></td>
+                                    <td>@item.resultado</td>
+                                    <td class="text-end" style="color: var(--neon-gold);">$@item.premio</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted text-center py-3">Sin partidas registradas aún.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const estaLogueado = @(estaLogueado ? "true" : "false");
+    const canvas = document.getElementById("pongCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scorePlayerEl = document.getElementById("score-player");
+    const scoreCpuEl = document.getElementById("score-cpu");
+    const statusEl = document.getElementById("match-status");
+    const btnStart = document.getElementById("btn-start");
+    const btnPause = document.getElementById("btn-pause");
+    const montoInput = document.getElementById("monto-apuesta");
+    const saldoEl = document.getElementById("saldo-actual");
+    const resultBanner = document.getElementById("result-banner");
+    const historialBody = document.getElementById("historial-body");
+
+    const WIN_SCORE = 5;
+    let running = false;
+    let paused = false;
+    let animId = null;
+
+    // Estrellas de fondo
+    const stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.4,
+        s: Math.random() * 0.6 + 0.2
+    }));
+
+    let particles = [];
+
+    const player = { x: 24, y: canvas.height / 2 - 48, w: 14, h: 96, score: 0, dy: 0 };
+    const cpu = { x: canvas.width - 38, y: canvas.height / 2 - 48, w: 14, h: 96, score: 0 };
+    const ball = { x: canvas.width / 2, y: canvas.height / 2, r: 9, vx: 5.5, vy: 3.5, speed: 6.2, trail: [] };
+
+    const keys = {};
+    window.addEventListener("keydown", e => {
+        if (["ArrowUp", "ArrowDown", "w", "s", "W", "S"].includes(e.key)) {
+            keys[e.key] = true;
+            if (running && (e.key === "ArrowUp" || e.key === "ArrowDown")) e.preventDefault();
+        }
+    });
+    window.addEventListener("keyup", e => { keys[e.key] = false; });
+
+    canvas.addEventListener("mousemove", e => {
+        if (!running || paused) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleY = canvas.height / rect.height;
+        const mouseY = (e.clientY - rect.top) * scaleY;
+        player.y = Math.max(8, Math.min(canvas.height - player.h - 8, mouseY - player.h / 2));
+    });
+
+    canvas.addEventListener("touchmove", e => {
+        if (!running || paused) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const scaleY = canvas.height / rect.height;
+        const touchY = (e.touches[0].clientY - rect.top) * scaleY;
+        player.y = Math.max(8, Math.min(canvas.height - player.h - 8, touchY - player.h / 2));
+    }, { passive: false });
+
+    function spawnParticles(x, y, color) {
+        for (let i = 0; i < 16; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const spd = Math.random() * 4 + 1.5;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * spd,
+                vy: Math.sin(angle) * spd,
+                life: 1,
+                color
+            });
+        }
+    }
+
+    function resetBall(direction = 1) {
+        ball.x = canvas.width / 2;
+        ball.y = canvas.height / 2;
+        ball.speed = 6.2;
+        const angle = (Math.random() * 0.7 - 0.35);
+        ball.vx = Math.cos(angle) * ball.speed * direction;
+        ball.vy = Math.sin(angle) * ball.speed;
+        ball.trail = [];
+    }
+
+    function update() {
+        // Mover estrellas
+        stars.forEach(st => {
+            st.x -= st.s;
+            if (st.x < 0) { st.x = canvas.width; st.y = Math.random() * canvas.height; }
+        });
+
+        // Controles teclado jugador
+        const pSpeed = 7.5;
+        if (keys["ArrowUp"] || keys["w"] || keys["W"]) player.y -= pSpeed;
+        if (keys["ArrowDown"] || keys["s"] || keys["S"]) player.y += pSpeed;
+        player.y = Math.max(8, Math.min(canvas.height - player.h - 8, player.y));
+
+        // IA CPU
+        const cpuCenter = cpu.y + cpu.h / 2;
+        const targetY = ball.vx > 0 ? ball.y : canvas.height / 2;
+        const diff = targetY - cpuCenter;
+        cpu.y += Math.sign(diff) * Math.min(Math.abs(diff), 5.3);
+        cpu.y = Math.max(8, Math.min(canvas.height - cpu.h - 8, cpu.y));
+
+        // Estela de pelota
+        ball.trail.push({ x: ball.x, y: ball.y });
+        if (ball.trail.length > 10) ball.trail.shift();
+
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Rebote arriba/abajo
+        if (ball.y - ball.r < 0) {
+            ball.y = ball.r;
+            ball.vy *= -1;
+            spawnParticles(ball.x, ball.y, "#00f3ff");
+        } else if (ball.y + ball.r > canvas.height) {
+            ball.y = canvas.height - ball.r;
+            ball.vy *= -1;
+            spawnParticles(ball.x, ball.y, "#00f3ff");
+        }
+
+        // Colisión disco jugador
+        if (ball.vx < 0 &&
+            ball.x - ball.r <= player.x + player.w &&
+            ball.x + ball.r >= player.x &&
+            ball.y + ball.r >= player.y &&
+            ball.y - ball.r <= player.y + player.h) {
+            const rel = (ball.y - (player.y + player.h / 2)) / (player.h / 2);
+            const angle = rel * (Math.PI / 3.2);
+            ball.speed = Math.min(ball.speed + 0.45, 13);
+            ball.vx = Math.cos(angle) * ball.speed;
+            ball.vy = Math.sin(angle) * ball.speed;
+            ball.x = player.x + player.w + ball.r;
+            spawnParticles(ball.x, ball.y, "#00f3ff");
+        }
+
+        // Colisión disco CPU
+        if (ball.vx > 0 &&
+            ball.x + ball.r >= cpu.x &&
+            ball.x - ball.r <= cpu.x + cpu.w &&
+            ball.y + ball.r >= cpu.y &&
+            ball.y - ball.r <= cpu.y + cpu.h) {
+            const rel = (ball.y - (cpu.y + cpu.h / 2)) / (cpu.h / 2);
+            const angle = rel * (Math.PI / 3.2);
+            ball.speed = Math.min(ball.speed + 0.45, 13);
+            ball.vx = -Math.cos(angle) * ball.speed;
+            ball.vy = Math.sin(angle) * ball.speed;
+            ball.x = cpu.x - ball.r;
+            spawnParticles(ball.x, ball.y, "#ff007f");
+        }
+
+        // Goles
+        if (ball.x < 0) {
+            cpu.score++;
+            scoreCpuEl.textContent = cpu.score;
+            spawnParticles(20, ball.y, "#ff007f");
+            if (cpu.score >= WIN_SCORE) return finishMatch();
+            resetBall(1);
+        } else if (ball.x > canvas.width) {
+            player.score++;
+            scorePlayerEl.textContent = player.score;
+            spawnParticles(canvas.width - 20, ball.y, "#00ff9d");
+            if (player.score >= WIN_SCORE) return finishMatch();
+            resetBall(-1);
+        }
+
+        // Partículas
+        particles = particles.filter(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= 0.035;
+            return p.life > 0;
+        });
+    }
+
+    function draw() {
+        // Fondo espacial
+        ctx.fillStyle = "#060312";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Estrellas
+        stars.forEach(st => {
+            ctx.fillStyle = `rgba(200, 235, 255, ${0.35 + st.s})`;
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Línea central neón
+        ctx.save();
+        ctx.setLineDash([10, 10]);
+        ctx.strokeStyle = "rgba(176, 38, 255, 0.45)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0);
+        ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.stroke();
+        ctx.restore();
+
+        // Disco Jugador (Cyan)
+        ctx.save();
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#00f3ff";
+        ctx.fillStyle = "#00f3ff";
+        ctx.fillRect(player.x, player.y, player.w, player.h);
+        ctx.restore();
+
+        // Disco CPU (Pink)
+        ctx.save();
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#ff007f";
+        ctx.fillStyle = "#ff007f";
+        ctx.fillRect(cpu.x, cpu.y, cpu.w, cpu.h);
+        ctx.restore();
+
+        // Estela
+        ball.trail.forEach((t, i) => {
+            ctx.fillStyle = `rgba(255, 215, 0, ${(i / ball.trail.length) * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, ball.r * (0.4 + 0.5 * (i / ball.trail.length)), 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Pelota espacial
+        ctx.save();
+        ctx.shadowBlur = 22;
+        ctx.shadowColor = "#ffd700";
+        ctx.fillStyle = "#fff5b8";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Partículas
+        particles.forEach(p => {
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+    }
+
+    function loop() {
+        if (!running) return;
+        if (!paused) update();
+        draw();
+        animId = requestAnimationFrame(loop);
+    }
+
+    async function finishMatch() {
+        running = false;
+        paused = false;
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        btnStart.textContent = "Jugar de Nuevo";
+
+        const ganado = player.score > cpu.score;
+        statusEl.textContent = ganado ? "¡VICTORIA ESPACIAL!" : "DERROTA — INTENTA DE NUEVO";
+        statusEl.style.color = ganado ? "#00ff9d" : "#ff007f";
+
+        if (!estaLogueado) {
+            resultBanner.className = "alert alert-info mt-3 mb-0";
+            resultBanner.textContent = `Modo práctica: ${player.score} - ${cpu.score}. Inicia sesión para apostar saldo real.`;
+            return;
+        }
+
+        const monto = parseFloat(montoInput.value || "0");
+        try {
+            const resp = await fetch("@Url.Action("RegistrarPartida", "PingPong")", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    montoApostado: monto,
+                    puntosJugador: player.score,
+                    puntosCpu: cpu.score
+                })
+            });
+            const data = await resp.json();
+            if (!data.ok) {
+                resultBanner.className = "alert alert-danger neon-alert-danger mt-3 mb-0";
+                resultBanner.textContent = data.mensaje || "No se pudo registrar la partida.";
+                return;
+            }
+
+            saldoEl.textContent = data.nuevoSaldoTexto;
+            const navPill = document.querySelector(".user-pill");
+            if (navPill) {
+                const nombre = navPill.textContent.split("·")[0].trim();
+                navPill.innerHTML = `<span class="pulse-dot"></span> ${nombre} · $${data.nuevoSaldoTexto}`;
+            }
+
+            resultBanner.className = data.ganado
+                ? "alert alert-info mt-3 mb-0"
+                : "alert alert-danger neon-alert-danger mt-3 mb-0";
+            resultBanner.textContent = data.ganado
+                ? `¡Ganaste $${Number(data.premio).toFixed(2)}! Código: ${data.codApuesta}`
+                : `Perdiste la apuesta (${data.resultado}). Código: ${data.codApuesta}`;
+
+            if (Array.isArray(data.historial) && data.historial.length > 0) {
+                historialBody.innerHTML = data.historial.map(h => `
+                    <tr>
+                        <td><code>${h.codigo}</code></td>
+                        <td>${h.resultado}</td>
+                        <td class="text-end" style="color: var(--neon-gold);">$${h.premio}</td>
+                    </tr>
+                `).join("");
+            }
+        } catch (err) {
+            resultBanner.className = "alert alert-danger neon-alert-danger mt-3 mb-0";
+            resultBanner.textContent = "Error de conexión al guardar en base de datos.";
+        }
+    }
+
+    btnStart.addEventListener("click", () => {
+        if (estaLogueado) {
+            const monto = parseFloat(montoInput.value || "0");
+            const saldo = parseFloat(saldoEl.textContent.replace(/,/g, "") || "0");
+            if (isNaN(monto) || monto < @apuestaMin || monto > @apuestaMax) {
+                resultBanner.className = "alert alert-danger neon-alert-danger mt-3 mb-0";
+                resultBanner.textContent = "Ingresa un monto de apuesta válido.";
+                return;
+            }
+            if (monto > saldo) {
+                resultBanner.className = "alert alert-danger neon-alert-danger mt-3 mb-0";
+                resultBanner.textContent = "No tienes saldo suficiente para esa apuesta.";
+                return;
+            }
+        }
+
+        resultBanner.classList.add("d-none");
+        player.score = 0;
+        cpu.score = 0;
+        scorePlayerEl.textContent = "0";
+        scoreCpuEl.textContent = "0";
+        player.y = canvas.height / 2 - player.h / 2;
+        cpu.y = canvas.height / 2 - cpu.h / 2;
+        resetBall(Math.random() > 0.5 ? 1 : -1);
+
+        running = true;
+        paused = false;
+        btnStart.disabled = true;
+        btnPause.disabled = false;
+        btnPause.textContent = "Pausar";
+        statusEl.textContent = "EN JUEGO · PRIMERO A 5 PUNTOS";
+        statusEl.style.color = "#00f3ff";
+        cancelAnimationFrame(animId);
+        loop();
+    });
+
+    btnPause.addEventListener("click", () => {
+        if (!running) return;
+        paused = !paused;
+        btnPause.textContent = paused ? "Reanudar" : "Pausar";
+        statusEl.textContent = paused ? "PAUSADO" : "EN JUEGO · PRIMERO A 5 PUNTOS";
+    });
+
+    draw();
+})();
+</script>
+}

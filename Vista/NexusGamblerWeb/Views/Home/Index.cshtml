@@ -1,0 +1,300 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="text-center pt-3 pb-2">
+    <h1 class="display-5 fw-bold glitch-text mb-2" data-text="NEXUSGAMBLER CASINO">NEXUSGAMBLER CASINO</h1>
+    <p class="lead mb-0">Sector Arcade Cyber-Neón · Gira el tubo 3D y entra a cualquier máquina con transición glitch.</p>
+</div>
+
+<!-- CARRUSEL 3D EN FORMA DE TUBO GIRATORIO -->
+<section class="carousel-3d-section" aria-label="Carrusel 3D de Juegos">
+    <div class="carousel-3d-viewport" id="tubeViewport">
+        <div class="carousel-3d-cylinder" id="tubeCylinder">
+
+            <!-- 1. RULETA -->
+            <div class="carousel-3d-item" data-index="0">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">HASTA x10</span>
+                    <img src="~/images/portadas/ruleta.svg" alt="Ruleta Cyber Neon" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Ruleta</small>
+                </div>
+                <h5 class="card-title mb-1">Ruleta Cyber Neon</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Rueda giratoria neón con bola física y apuestas a color o número.</p>
+                <a asp-controller="Arcade" asp-action="Ruleta" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 2. RASCA Y GANA -->
+            <div class="carousel-3d-item" data-index="1">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">PREMIO x5</span>
+                    <img src="~/images/portadas/rasca.svg" alt="Rasca y Gana Glitch" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Instantáneo</small>
+                </div>
+                <h5 class="card-title mb-1">Rasca y Gana Glitch</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Raspa la lámina holográfica con el cursor y revela 3 símbolos iguales.</p>
+                <a asp-controller="Arcade" asp-action="Rasca" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 3. LA MAQUINITA PIN-PIN-PUM -->
+            <div class="carousel-3d-item" data-index="2">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">PIN-PIN-PUM</span>
+                    <img src="~/images/portadas/maquinita.svg" alt="Maquinita Pin-Pin-Pum" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Tragamonedas</small>
+                </div>
+                <h5 class="card-title mb-1">Maquinita Pin-Pin-Pum</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Luces secuenciales ¡pin, pin, pin, pin, PUM! con audio y jackpot x10.</p>
+                <a asp-controller="Arcade" asp-action="Maquinita" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 4. DADOS -->
+            <div class="carousel-3d-item" data-index="3">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">SIETE x4</span>
+                    <img src="~/images/portadas/dados.svg" alt="Dados Cuánticos" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Dados</small>
+                </div>
+                <h5 class="card-title mb-1">Dados Cuánticos</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Lanza los dados neón y apuesta a Bajo (&lt;7), Siete exacto o Alto (&gt;7).</p>
+                <a asp-controller="Arcade" asp-action="Dados" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 5. PLINKO -->
+            <div class="carousel-3d-item" data-index="4">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">HASTA x5</span>
+                    <img src="~/images/portadas/plinko.svg" alt="Plinko Matrix" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Arcade</small>
+                </div>
+                <h5 class="card-title mb-1">Plinko Matrix</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Esfera con física real rebotando por pines luminosos hasta x5.</p>
+                <a asp-controller="Arcade" asp-action="Plinko" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 6. EL CRUCE DE LA GALLINA (MUESTRA SIN BD) -->
+            <div class="carousel-3d-item" data-index="5">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">DEMO · SIN BD</span>
+                    <img src="~/images/portadas/gallina.svg" alt="El Cruce de la Gallina" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-demo">Muestra</span>
+                    <small class="text-warning fw-bold">Sin BD</small>
+                </div>
+                <h5 class="card-title mb-1">El Cruce de la Gallina</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Esquiva vehículos neón en tiempo real en 5 carriles (modo muestra).</p>
+                <a asp-controller="Arcade" asp-action="Gallina" class="btn btn-neon-pink btn-sm w-100">PROBAR MUESTRA</a>
+            </div>
+
+            <!-- 7. CARRERA DE AVESTRUCES -->
+            <div class="carousel-3d-item" data-index="6">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">PAGA x3.5</span>
+                    <img src="~/images/portadas/avestruz.svg" alt="Carrera de Avestruces" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Carreras</small>
+                </div>
+                <h5 class="card-title mb-1">Carrera de Avestruces</h5>
+                <p class="small text-muted flex-grow-1 mb-2">4 avestruces turbo-neón compitiendo por el photo-finish.</p>
+                <a asp-controller="Arcade" asp-action="Avestruz" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+            <!-- 8. PING PONG SPACE -->
+            <div class="carousel-3d-item" data-index="7">
+                <div class="game-cover-art">
+                    <span class="game-cover-tag">ARCADE x2</span>
+                    <img src="~/images/portadas/pingpong.svg" alt="Ping Pong Space" class="game-cover-img" />
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge-db">BD</span>
+                    <small class="text-info fw-bold">Arcade</small>
+                </div>
+                <h5 class="card-title mb-1">Ping Pong Space</h5>
+                <p class="small text-muted flex-grow-1 mb-2">Duelo espacial contra la CPU conectado a tu saldo y tabla de apuestas.</p>
+                <a asp-controller="PingPong" asp-action="Index" class="btn btn-neon-cyan btn-sm w-100">ENTRAR AL JUEGO</a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Controles del Tubo 3D -->
+    <div class="carousel-3d-controls">
+        <button id="tubePrevBtn" type="button" class="btn btn-outline-neon btn-sm px-3">◄ Anterior</button>
+        <div class="carousel-3d-dots" id="tubeDots"></div>
+        <button id="tubeNextBtn" type="button" class="btn btn-outline-neon btn-sm px-3">Siguiente ►</button>
+        <button id="tubeAutoBtn" type="button" class="btn btn-neon-pink btn-sm px-3">Auto-Giro: ON</button>
+    </div>
+</section>
+
+<!-- CENTRO DE CONTROL EN CAPAS -->
+<div class="row g-4 mt-1">
+    <div class="col-md-4">
+        <div class="card glitch-card h-100 p-4">
+            <h5 class="card-title text-info">Jugadores</h5>
+            <p class="card-text text-muted">Registrar, consultar, actualizar saldo y desactivar jugadores del casino.</p>
+            <a asp-controller="Jugador" asp-action="Index" class="btn btn-outline-neon mt-auto">Ir a Jugadores</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glitch-card h-100 p-4">
+            <h5 class="card-title text-info">Catálogo de Juegos</h5>
+            <p class="card-text text-muted">Explorar los 8 juegos en vista completa y administrar límites en SQL Server.</p>
+            <a asp-controller="Juego" asp-action="Index" class="btn btn-neon-cyan mt-auto">Ir a Juegos</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glitch-card h-100 p-4">
+            <h5 class="card-title text-info">Apuestas</h5>
+            <p class="card-text text-muted">Registrar apuestas, consultar historial de resultados, premios y anular registros.</p>
+            <a asp-controller="Apuesta" asp-action="Index" class="btn btn-outline-neon mt-auto">Ir a Apuestas</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    const cylinder = document.getElementById('tubeCylinder');
+    const viewport = document.getElementById('tubeViewport');
+    const items = Array.from(document.querySelectorAll('.carousel-3d-item'));
+    const dotsBox = document.getElementById('tubeDots');
+    const prevBtn = document.getElementById('tubePrevBtn');
+    const nextBtn = document.getElementById('tubeNextBtn');
+    const autoBtn = document.getElementById('tubeAutoBtn');
+
+    const total = items.length;
+    const stepDeg = 360 / total;
+    let currentIndex = 0;
+    let currentAngle = 0;
+    let autoSpin = true;
+    let isHovered = false;
+    let dragStartX = null;
+    let dragBaseAngle = 0;
+
+    function getRadius() {
+        return window.innerWidth <= 576 ? 295 : 355;
+    }
+
+    function layoutCylinder() {
+        const radius = getRadius();
+        items.forEach((item, i) => {
+            item.style.transform = `rotateY(${i * stepDeg}deg) translateZ(${radius}px)`;
+        });
+    }
+
+    items.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-3d-dot';
+        dot.setAttribute('aria-label', `Ir al juego ${i + 1}`);
+        dot.addEventListener('click', () => goTo(i));
+        dotsBox.appendChild(dot);
+    });
+    const dots = Array.from(dotsBox.querySelectorAll('.carousel-3d-dot'));
+
+    function syncActive() {
+        const normalized = ((Math.round(-currentAngle / stepDeg) % total) + total) % total;
+        currentIndex = normalized;
+        items.forEach((it, i) => {
+            it.classList.toggle('is-active', i === currentIndex);
+            const relDeg = ((i * stepDeg + currentAngle) % 360 + 540) % 360 - 180;
+            it.style.opacity = Math.abs(relDeg) > 105 ? '0.12' : '1';
+        });
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === currentIndex));
+    }
+
+    function applyAngle(angle) {
+        currentAngle = angle;
+        cylinder.style.transform = `rotateY(${currentAngle}deg)`;
+        syncActive();
+    }
+
+    function goTo(index) {
+        const diff = ((index - currentIndex + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
+        applyAngle(currentAngle - diff * stepDeg);
+        window.nexusAudio?.playTick();
+    }
+
+    function step(delta) {
+        applyAngle(currentAngle - delta * stepDeg);
+        window.nexusAudio?.playTick();
+    }
+
+    items.forEach((item, i) => {
+        item.addEventListener('click', (e) => {
+            if (i !== currentIndex) {
+                e.preventDefault();
+                e.stopPropagation();
+                goTo(i);
+            }
+        });
+    });
+
+    prevBtn.addEventListener('click', () => step(-1));
+    nextBtn.addEventListener('click', () => step(1));
+
+    autoBtn.addEventListener('click', () => {
+        autoSpin = !autoSpin;
+        autoBtn.textContent = autoSpin ? 'Auto-Giro: ON' : 'Auto-Giro: OFF';
+    });
+
+    viewport.addEventListener('mouseenter', () => { isHovered = true; });
+    viewport.addEventListener('mouseleave', () => { isHovered = false; });
+
+    viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('a, button')) return;
+        dragStartX = e.clientX;
+        dragBaseAngle = currentAngle;
+        cylinder.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (dragStartX === null) return;
+        const dx = e.clientX - dragStartX;
+        applyAngle(dragBaseAngle + dx * 0.35);
+    });
+
+    window.addEventListener('pointerup', () => {
+        if (dragStartX === null) return;
+        dragStartX = null;
+        cylinder.classList.remove('is-dragging');
+        const snapped = Math.round(currentAngle / stepDeg) * stepDeg;
+        applyAngle(snapped);
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') step(-1);
+        if (e.key === 'ArrowRight') step(1);
+    });
+
+    window.addEventListener('resize', layoutCylinder);
+
+    layoutCylinder();
+    applyAngle(0);
+
+    setInterval(() => {
+        if (autoSpin && !isHovered && dragStartX === null) {
+            applyAngle(currentAngle - stepDeg);
+        }
+    }, 3400);
+})();
+</script>
+}

@@ -1,0 +1,193 @@
+@model CEntidades.CEJuego
+@{
+    ViewData["Title"] = "Juegos";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="display-5 mb-1 glitch-text" data-text="ARCADE // JUEGOS">ARCADE // JUEGOS</h1>
+        <p class="lead mb-0">Elige tu máquina en el sector neón. 7 juegos conectados a SQL Server y 1 demo interactiva.</p>
+    </div>
+    <a href="#gestion-crud" class="btn btn-outline-neon">Administrar Catálogo (BD)</a>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- 1. RULETA -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/ruleta.svg" alt="Ruleta Cyber Neon" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Ruleta</small>
+            </div>
+            <h5 class="card-title mb-1">1. Ruleta Cyber Neon</h5>
+            <p class="card-text small text-muted flex-grow-1">Apuesta a Rojo, Negro, Verde o Número exacto con rueda giratoria de alta velocidad.</p>
+            <a asp-controller="Arcade" asp-action="Ruleta" class="btn btn-neon-cyan w-100 mt-2">Jugar Ruleta</a>
+        </div>
+    </div>
+
+    <!-- 2. RASCA Y GANA -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/rasca.svg" alt="Rasca y Gana Glitch" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Instantáneo</small>
+            </div>
+            <h5 class="card-title mb-1">2. Rasca y Gana Glitch</h5>
+            <p class="card-text small text-muted flex-grow-1">Desliza el cursor para raspar la capa holográfica y revela 3 símbolos iguales.</p>
+            <a asp-controller="Arcade" asp-action="Rasca" class="btn btn-neon-cyan w-100 mt-2">Jugar Rasca</a>
+        </div>
+    </div>
+
+    <!-- 3. LA MAQUINITA PIN-PIN-PUM -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/maquinita.svg" alt="Maquinita Pin-Pin-Pum" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Tragamonedas</small>
+            </div>
+            <h5 class="card-title mb-1">3. Maquinita Pin-Pin-Pum</h5>
+            <p class="card-text small text-muted flex-grow-1">Luces secuenciales ¡pin, pin, pin, pin, PUM! con sonido arcade y multiplicadores.</p>
+            <a asp-controller="Arcade" asp-action="Maquinita" class="btn btn-neon-cyan w-100 mt-2">Jugar Maquinita</a>
+        </div>
+    </div>
+
+    <!-- 4. DADOS -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/dados.svg" alt="Dados Cuánticos" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Dados</small>
+            </div>
+            <h5 class="card-title mb-1">4. Dados Cuánticos</h5>
+            <p class="card-text small text-muted flex-grow-1">Predice Bajo (&lt;7), Siete (x4) o Alto (&gt;7) con lanzamiento 3D y estelas neón.</p>
+            <a asp-controller="Arcade" asp-action="Dados" class="btn btn-neon-cyan w-100 mt-2">Jugar Dados</a>
+        </div>
+    </div>
+
+    <!-- 5. PLINKO -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/plinko.svg" alt="Plinko Matrix" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Arcade</small>
+            </div>
+            <h5 class="card-title mb-1">5. Plinko Matrix</h5>
+            <p class="card-text small text-muted flex-grow-1">Suelta la esfera de energía por la pirámide de pines y apunta al x5 en los extremos.</p>
+            <a asp-controller="Arcade" asp-action="Plinko" class="btn btn-neon-cyan w-100 mt-2">Jugar Plinko</a>
+        </div>
+    </div>
+
+    <!-- 6. EL CRUCE DE LA GALLINA (SOLO MUESTRA - SIN BD) -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/gallina.svg" alt="El Cruce de la Gallina" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-demo">Muestra · Sin BD</span>
+                <small class="text-warning fw-bold">Demo Arcade</small>
+            </div>
+            <h5 class="card-title mb-1">6. El Cruce de la Gallina</h5>
+            <p class="card-text small text-muted flex-grow-1">Esquiva el tráfico cyber-punk en tiempo real y multiplica tu racha sin tocar el saldo.</p>
+            <a asp-controller="Arcade" asp-action="Gallina" class="btn btn-neon-pink w-100 mt-2">Probar Muestra</a>
+        </div>
+    </div>
+
+    <!-- 7. CARRERA DE AVESTRUCES -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/avestruz.svg" alt="Carrera de Avestruces" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Carreras</small>
+            </div>
+            <h5 class="card-title mb-1">7. Carrera de Avestruces</h5>
+            <p class="card-text small text-muted flex-grow-1">Elige tu avestruz turbo-neón entre 4 corredoras y gana hasta x3.5 en el photo-finish.</p>
+            <a asp-controller="Arcade" asp-action="Avestruz" class="btn btn-neon-cyan w-100 mt-2">Jugar Carrera</a>
+        </div>
+    </div>
+
+    <!-- PING PONG SPACE -->
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="card glitch-card h-100 p-3 d-flex flex-column">
+            <div class="glitch-card-art p-0">
+                <img src="~/images/portadas/pingpong.svg" alt="Ping Pong Space" class="game-cover-img" />
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge-db">Conectado a BD</span>
+                <small class="text-info fw-bold">Arcade</small>
+            </div>
+            <h5 class="card-title mb-1">Ping Pong Space</h5>
+            <p class="card-text small text-muted flex-grow-1">El clásico duelo espacial de dos paletas y pelota neón contra la CPU.</p>
+            <a asp-controller="PingPong" asp-action="Index" class="btn btn-neon-cyan w-100 mt-2">Jugar Ping Pong</a>
+        </div>
+    </div>
+</div>
+
+<hr class="border-info opacity-25 my-4" />
+
+<section id="gestion-crud" class="mt-4">
+    <h2 class="mb-3 glitch-text" data-text="GESTIÓN DE JUEGOS (BD)">GESTIÓN DE JUEGOS (BD)</h2>
+
+    <form method="post" class="card glitch-card p-4 shadow-sm" style="max-width: 600px;">
+        <div class="mb-3">
+            <label class="form-label">ID Juego</label>
+            <input asp-for="Id_juego" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nombre del juego</label>
+            <input asp-for="Nom_juego" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Categoría</label>
+            <select asp-for="Categoria" class="form-select">
+                <option value="Tragamonedas">Tragamonedas</option>
+                <option value="Ruleta">Ruleta</option>
+                <option value="Blackjack">Blackjack</option>
+                <option value="Poker">Poker</option>
+                <option value="Dados">Dados</option>
+                <option value="Arcade">Arcade</option>
+                <option value="Instantaneo">Instantaneo</option>
+                <option value="Carreras">Carreras</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Apuesta mínima</label>
+            <input asp-for="Apuesta_min" type="number" step="0.01" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Apuesta máxima</label>
+            <input asp-for="Apuesta_max" type="number" step="0.01" class="form-control" />
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" asp-action="Guardar" class="btn btn-success">Guardar</button>
+            <button type="submit" asp-action="Consultar" class="btn btn-primary">Consultar</button>
+            <button type="submit" asp-action="Anular" class="btn btn-danger">Desactivar</button>
+        </div>
+    </form>
+
+    @if (ViewBag.Mensaje != null)
+    {
+        <div class="alert alert-info mt-3" style="max-width: 600px;">
+            <strong>@ViewBag.Mensaje</strong>
+        </div>
+    }
+</section>
