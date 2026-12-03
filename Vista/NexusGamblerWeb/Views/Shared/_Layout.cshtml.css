@@ -1,0 +1,12 @@
+﻿/* Estilos de aislamiento mínimos para no interferir con site.css */
+a.navbar-brand {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}
+
+.footer {
+  width: 100%;
+  padding: 16px 0;
+  margin-top: auto;
+}
