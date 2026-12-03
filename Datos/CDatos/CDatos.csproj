@@ -1,8 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\CDatos\CDatos.csproj" />
-    <ProjectReference Include="..\CEntidades\CEntidades.csproj" />
+    <ProjectReference Include="..\..\Entidades\CEntidades\CEntidades.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
   </ItemGroup>
 
   <PropertyGroup>

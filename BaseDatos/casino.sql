@@ -41,7 +41,8 @@ CREATE TABLE apuesta(
 );
 GO
 
-CREATE OR ALTER PROCEDURE Actualizar_jugador
+IF OBJECT_ID('dbo.Actualizar_jugador','P') IS NULL
+EXEC('CREATE PROCEDURE Actualizar_jugador
   @id_jugador nvarchar(10),
   @tip_doc nvarchar(20),
   @nom_jugador nvarchar(50),
@@ -59,31 +60,35 @@ BEGIN
   ELSE
     INSERT INTO jugador (id_jugador, tip_doc, nom_jugador, correo, telefono, saldo, activo)
     VALUES (@id_jugador, @tip_doc, @nom_jugador, @correo, @telefono, @saldo, @activo);
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE anula_jugador @id_jugador nvarchar(10)
+IF OBJECT_ID('dbo.anula_jugador','P') IS NULL
+EXEC('CREATE PROCEDURE anula_jugador @id_jugador nvarchar(10)
 AS
 BEGIN
   UPDATE jugador SET activo = 0 WHERE id_jugador = @id_jugador;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE consultar_jugador @id_jugador nvarchar(10)
+IF OBJECT_ID('dbo.consultar_jugador','P') IS NULL
+EXEC('CREATE PROCEDURE consultar_jugador @id_jugador nvarchar(10)
 AS
 BEGIN
   SELECT * FROM jugador WHERE id_jugador = @id_jugador;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE listar_jugadores
+IF OBJECT_ID('dbo.listar_jugadores','P') IS NULL
+EXEC('CREATE PROCEDURE listar_jugadores
 AS
 BEGIN
   SELECT * FROM jugador WHERE activo = 1;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE Actualizar_juego
+IF OBJECT_ID('dbo.Actualizar_juego','P') IS NULL
+EXEC('CREATE PROCEDURE Actualizar_juego
   @id_juego nvarchar(10),
   @nom_juego nvarchar(50),
   @categoria nvarchar(30),
@@ -100,31 +105,35 @@ BEGIN
   ELSE
     INSERT INTO juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
     VALUES (@id_juego, @nom_juego, @categoria, @apuesta_min, @apuesta_max, @activo);
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE anula_juego @id_juego nvarchar(10)
+IF OBJECT_ID('dbo.anula_juego','P') IS NULL
+EXEC('CREATE PROCEDURE anula_juego @id_juego nvarchar(10)
 AS
 BEGIN
   UPDATE juego SET activo = 0 WHERE id_juego = @id_juego;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE consultar_juego @id_juego nvarchar(10)
+IF OBJECT_ID('dbo.consultar_juego','P') IS NULL
+EXEC('CREATE PROCEDURE consultar_juego @id_juego nvarchar(10)
 AS
 BEGIN
   SELECT * FROM juego WHERE id_juego = @id_juego;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE listar_juegos
+IF OBJECT_ID('dbo.listar_juegos','P') IS NULL
+EXEC('CREATE PROCEDURE listar_juegos
 AS
 BEGIN
   SELECT * FROM juego WHERE activo = 1;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE Actualizar_apuesta
+IF OBJECT_ID('dbo.Actualizar_apuesta','P') IS NULL
+EXEC('CREATE PROCEDURE Actualizar_apuesta
   @cod_apuesta nvarchar(10),
   @fecha date,
   @hora time(7),
@@ -144,24 +153,27 @@ BEGIN
   ELSE
     INSERT INTO apuesta (cod_apuesta, fecha, hora, id_jugador, id_juego, monto_apostado, resultado, premio, activo)
     VALUES (@cod_apuesta, @fecha, @hora, @id_jugador, @id_juego, @monto_apostado, @resultado, @premio, @activo);
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE anula_apuesta @cod_apuesta nvarchar(10)
+IF OBJECT_ID('dbo.anula_apuesta','P') IS NULL
+EXEC('CREATE PROCEDURE anula_apuesta @cod_apuesta nvarchar(10)
 AS
 BEGIN
   UPDATE apuesta SET activo = 0 WHERE cod_apuesta = @cod_apuesta;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE consultar_apuesta @cod_apuesta nvarchar(10)
+IF OBJECT_ID('dbo.consultar_apuesta','P') IS NULL
+EXEC('CREATE PROCEDURE consultar_apuesta @cod_apuesta nvarchar(10)
 AS
 BEGIN
   SELECT * FROM apuesta WHERE cod_apuesta = @cod_apuesta;
-END
+END');
 GO
 
-CREATE OR ALTER PROCEDURE consultar_apuestas_jugador @id_jugador nvarchar(10)
+IF OBJECT_ID('dbo.consultar_apuestas_jugador','P') IS NULL
+EXEC('CREATE PROCEDURE consultar_apuestas_jugador @id_jugador nvarchar(10)
 AS
 BEGIN
   SELECT a.cod_apuesta, a.fecha, a.hora, a.monto_apostado, a.resultado, a.premio,
@@ -170,5 +182,43 @@ BEGIN
   JOIN jugador j ON j.id_jugador = a.id_jugador
   JOIN juego   g ON g.id_juego   = a.id_juego
   WHERE a.id_jugador = @id_jugador AND a.activo = 1;
+END');
+GO
+
+
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'PINGPONG')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('PINGPONG', 'Ping Pong Space', 'Arcade', 10.00, 5000.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'RULETA')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('RULETA', 'Ruleta Cyber Neon', 'Ruleta', 10.00, 5000.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'RASCA')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('RASCA', 'Rasca y Gana Glitch', 'Instantaneo', 5.00, 2000.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'MAQUINITA')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('MAQUINITA', 'Pin-Pin-Pum Slots', 'Tragamonedas', 10.00, 3000.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'DADOS')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('DADOS', 'Dados Cuanticos', 'Dados', 10.00, 4000.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'PLINKO')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('PLINKO', 'Plinko Matrix', 'Arcade', 5.00, 2500.00, 1);
+END
+IF NOT EXISTS (SELECT 1 FROM dbo.juego WHERE id_juego = 'AVESTRUZ')
+BEGIN
+  INSERT INTO dbo.juego (id_juego, nom_juego, categoria, apuesta_min, apuesta_max, activo)
+  VALUES ('AVESTRUZ', 'Carrera de Avestruces', 'Carreras', 20.00, 5000.00, 1);
 END
 GO
